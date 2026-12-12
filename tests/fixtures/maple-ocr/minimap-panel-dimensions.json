@@ -1,0 +1,26 @@
+{
+  "schema": "maple-voice.native-minimap-panel-fixture/1",
+  "frame": { "width": 2560, "height": 1440 },
+  "captures": [
+    {
+      "file": "../../../external/mpl-ocr/fixtures/local/compact-failing-20261211/0001_full.png",
+      "mode": "compact",
+      "map": "Victoria Road / Perion Department Store",
+      "worldAnchor": { "x": 544, "y": 6, "width": 74, "height": 28 },
+      "panel": { "x": 0, "y": 0, "width": 624, "height": 40 },
+      "mapRoi": { "x": 15, "y": 4, "width": 521, "height": 32 },
+      "oldFixedRoi": { "x": -7, "y": 4, "width": 497, "height": 39 },
+      "expectedFailure": "old WORLD-relative fixed width clips left of the client"
+    },
+    {
+      "file": "../../../external/mpl-ocr/fixtures/local/compact-20261211/0001_full.png",
+      "mode": "compact",
+      "map": "Victoria Road / Thicket Around the Beach I",
+      "worldAnchor": { "x": 566, "y": 6, "width": 74, "height": 28 },
+      "panel": { "x": 0, "y": 0, "width": 646, "height": 40 },
+      "mapRoi": { "x": 15, "y": 4, "width": 543, "height": 32 },
+      "oldFixedRoi": { "x": 15, "y": 4, "width": 497, "height": 39 },
+      "expectedFailure": "old fixed width happens to fit but is not the panel width"
+    }
+  ]
+}

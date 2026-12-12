@@ -1,0 +1,11 @@
+node_modules
+.env
+.env.*
+.local
+.git
+artifacts
+test-results
+playwright-report
+.impeccable
+apps/web/dist
+docs/assets

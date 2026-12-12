@@ -1,0 +1,22 @@
+{
+  "schema": "maple-voice.native-minimap-fixture/1",
+  "frame": { "width": 2560, "height": 1440 },
+  "expanded": {
+    "capture": "../../../external/mpl-ocr/fixtures/local/calibrate/screen.png",
+    "mapCrop": "../../../external/mpl-ocr/fixtures/local/calibrate/map_name.png",
+    "characterCrop": "../../../external/mpl-ocr/fixtures/local/calibrate/character_name.png",
+    "layout": "expanded",
+    "mapRaw": "Victoria Road\\nRight Around Lith Harbor",
+    "characterRaw": "MasterPaint"
+  },
+  "compact": {
+    "capture": "../../../external/mpl-ocr/fixtures/local/compact-20261211/0001_full.png",
+    "headerCrop": "../../../external/mpl-ocr/fixtures/local/compact-20261211/0001_compact_header.png",
+    "mapCrop": "../../../external/mpl-ocr/fixtures/local/compact-20261211/0001_compact_map.png",
+    "characterCrop": "../../../external/mpl-ocr/fixtures/local/compact-20261211/0001_compact_character.png",
+    "worldAnchor": "../../../external/mpl-ocr/fixtures/local/compact-20261211/0001_minimap_world.png",
+    "layout": "compact",
+    "mapRaw": "Victoria Road : Thicket Around the Beach I",
+    "characterRaw": "MasterPaint"
+  }
+}

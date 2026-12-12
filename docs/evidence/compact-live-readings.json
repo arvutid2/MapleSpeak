@@ -1,0 +1,26 @@
+{
+  "schema": "maple-voice.native-live-reading/1",
+  "capturedAt": "2026-12-11T17:10:00+02:00",
+  "source": "http://127.0.0.1:8765/v1/readings",
+  "status": {
+    "client_size": [2560, 1440],
+    "minimap_layout": "compact",
+    "backend": "wgc",
+    "ui_scale": 1.875
+  },
+  "readings": {
+    "map_name": {
+      "raw": "Victoria Road : Thicket Around the Beach I",
+      "region": "Victoria Road",
+      "name": "Thicket Around the Beach I",
+      "engine": "winocr",
+      "confidence": 0.5
+    },
+    "character_name": {
+      "raw": "MasterPaint",
+      "engine": "winocr",
+      "confidence": 0.5
+    }
+  },
+  "note": "Captured from the running native helper while MapleStory was visible in compact minimap mode; this is evidence metadata, not mocked OCR output."
+}

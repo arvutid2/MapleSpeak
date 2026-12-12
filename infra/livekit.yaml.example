@@ -1,0 +1,18 @@
+# Linux self-hosted example. Supply real secrets externally; never commit them.
+port: 7880
+rtc:
+  tcp_port: 7881
+  port_range_start: 50000
+  port_range_end: 50100
+  use_external_ip: true
+keys:
+  replace-with-api-key: replace-with-a-long-random-secret
+# Configure TURN and trusted TLS for your environment before public launch.
+# turn:
+#   enabled: true
+#   domain: turn.example.com
+#   tls_port: 5349
+#   cert_file: /certs/fullchain.pem
+#   key_file: /certs/privkey.pem
+logging:
+  level: info

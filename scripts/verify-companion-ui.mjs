@@ -1,0 +1,53 @@
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+
+await mkdir('.impeccable/review', { recursive: true });
+const browser = await chromium.launch({ headless: true });
+try {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 940 } });
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('http://127.0.0.1:5173');
+  await page.locator('.map-players').waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  assert.equal(await page.locator('.top-nav').count(), 1);
+  assert.equal(await page.locator('.social-panel .mode-nav').count(), 0);
+  assert.deepEqual(await page.locator('.scope-fields select').nth(0).locator('option:not([disabled])').allTextContents(), ['Windia', 'Zenith']);
+  const channels = await page.locator('.scope-fields select').nth(1).locator('option:not([disabled])').allTextContents();
+  assert.equal(channels.length, 40);
+  assert.equal(channels[0], 'CH 1');
+  assert.equal(channels[39], 'CH 40');
+  await page.locator('.scope-fields select').nth(0).selectOption('Windia');
+  await page.locator('.scope-fields select').nth(1).selectOption('5');
+  assert.notEqual(await page.evaluate(() => localStorage.getItem('maple-map-channel')), '5');
+  await page.getByRole('button', { name: 'Apply', exact: true }).click();
+  await page.waitForFunction(() => localStorage.getItem('maple-map-channel') === '5');
+  assert.match(await page.locator('.info-channel').nth(1).innerText(), /CH 5/);
+  await page.getByRole('button', { name: 'Change world', exact: true }).click();
+  await page.locator('.scope-fields select').nth(0).selectOption('Zenith');
+  assert.equal(await page.evaluate(() => localStorage.getItem('maple-map-world')), 'Windia');
+  await page.getByRole('button', { name: 'Apply', exact: true }).click();
+  await page.waitForFunction(() => localStorage.getItem('maple-map-world') === 'Zenith');
+  await page.getByRole('button', { name: 'Change channel', exact: true }).click();
+  await page.locator('.scope-fields select').nth(1).selectOption('40');
+  assert.equal(await page.evaluate(() => localStorage.getItem('maple-map-channel')), '5');
+  await page.getByRole('button', { name: 'Apply', exact: true }).click();
+  await page.waitForFunction(() => localStorage.getItem('maple-map-channel') === '40');
+  await page.getByRole('button', { name: 'Connect MapleStory', exact: true }).click();
+  await page.locator('.detected-location.is-confirmed').waitFor({ timeout: 15000 });
+  const actualMap = await page.locator('.location-copy h3').innerText();
+  await page.mouse.move(0, 0);
+  await page.screenshot({ path: '.impeccable/review/desktop.png', fullPage: true });
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.screenshot({ path: '.impeccable/review/user-1366.png', fullPage: true });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await page.locator('.top-nav-button').filter({ hasText: 'Friends' }).click();
+  assert.match(await page.locator('.social-body h2').innerText(), /friends/i);
+  await page.locator('.top-nav-button').filter({ hasText: 'Party' }).click();
+  assert.match(await page.locator('.social-body h2').innerText(), /Party/);
+  assert.deepEqual(errors, []);
+  console.log(JSON.stringify({ result: 'passed', actualNativeMap: actualMap, desktopViewports: [1440, 1366], worlds: ['Windia', 'Zenith'], channels: '1–40 inclusive', contextApply: 'Windia -> Zenith; CH 5 -> CH 40 only after Apply', browserErrors: errors }, null, 2));
+} finally {
+  await browser.close();
+}

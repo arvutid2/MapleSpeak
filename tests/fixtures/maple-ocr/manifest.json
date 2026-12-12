@@ -1,0 +1,17 @@
+{
+  "source": "itechify/minerva samples (MIT)",
+  "fixtures": [
+    { "file": "florina-live.png", "kind": "full-window", "label": "Florina Road / Lorang and Clang", "layout": "open-minimap-bottom-hud", "nativePixels": true },
+    { "file": "florina-map-crop.png", "kind": "map", "label": "Lorang and Clang", "layout": "open", "nativePixels": true },
+    { "file": "florina-character-crop.png", "kind": "character", "label": "MasterPaint", "layout": "bottom-hud", "nativePixels": true },
+    { "file": "minimap/hidden-street__free-market-1--collapsed.png", "kind": "map", "label": "Free Market <1>", "layout": "collapsed", "nativePixels": true },
+    { "file": "minimap/victoria-road__kerning-city.png", "kind": "map", "label": "Kerning City", "layout": "open", "nativePixels": true },
+    { "file": "minimap/victoria-road__perion--collapsed.png", "kind": "map", "label": "Perion", "layout": "collapsed", "nativePixels": true },
+    { "file": "../../../external/mpl-ocr/fixtures/local/text-only-live-20261211/0001_full.png", "kind": "map", "label": "Perion Department Store", "layout": "text-only", "nativePixels": true },
+    { "file": "minimap/victoria-road__the-tree-that-grew-i--title-region.png", "kind": "map", "label": "The Tree That Grew I", "layout": "title-region", "nativePixels": true },
+    { "file": "status-bar/13__magician__Egbert--construction-site-window.png", "kind": "character", "label": "Egbert", "layout": "windowed", "nativePixels": true },
+    { "file": "status-bar/13__magician__Egbert--kerning-city-window.png", "kind": "character", "label": "Egbert", "layout": "windowed", "nativePixels": true },
+    { "file": "status-bar/34__wizard-(fire,-poison)__Egbert--default-ratio-1920x1080.png", "kind": "character", "label": "Egbert", "layout": "scaled-1920", "nativePixels": true },
+    { "file": "status-bar/34__wizard-(fire,-poison)__Egbert--default-ratio-2560x1440.png", "kind": "character", "label": "Egbert", "layout": "scaled-2560", "nativePixels": true }
+  ]
+}

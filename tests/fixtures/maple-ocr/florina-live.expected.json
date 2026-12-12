@@ -1,0 +1,14 @@
+{
+  "frame": { "width": 2560, "height": 1440 },
+  "map": {
+    "region": "Florina Road",
+    "name": "Lorang and Clang",
+    "anchor": { "x": 338, "y": 14, "width": 68, "height": 20 },
+    "titleCrop": { "x": 10, "y": 43, "width": 397, "height": 111 }
+  },
+  "character": {
+    "name": "MasterPaint",
+    "hud": { "x": 483, "y": 1364, "width": 1130, "height": 76 },
+    "nameCrop": { "x": 647, "y": 1406, "width": 339, "height": 34 }
+  }
+}

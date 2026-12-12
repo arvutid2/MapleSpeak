@@ -1,0 +1,25 @@
+{
+  "schema": "maple-voice.native-relocation-observation/1",
+  "source": "live MapleStory WGC capture and mpl-ocr status/readings",
+  "client": [2560, 1440],
+  "observations": [
+    {
+      "mode": "compact",
+      "anchor": { "x": 566, "y": 6 },
+      "map": "Thicket Around the Beach I",
+      "region": "Victoria Road",
+      "character": "MasterPaint",
+      "note": "original compact position"
+    },
+    {
+      "mode": "compact",
+      "anchor": { "x": 1760, "y": 616 },
+      "map": "Lith Harbor",
+      "region": "Victoria Road",
+      "character": "MasterPaint",
+      "note": "real moved compact position observed from the running helper"
+    }
+  ],
+  "recovery_time_ms": null,
+  "recovery_time_note": "The move was not operator-timed; a controlled timing run still requires a manual foreground move."
+}
