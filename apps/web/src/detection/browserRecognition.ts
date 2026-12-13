@@ -205,8 +205,14 @@ export class BrowserRecognition {
     const literal = literalStructuredMap(raw);
     if (literal) {
       const exact = matchMapName(literal.name);
-      if (exact.name && exact.similarity === 1)
-        return { candidate: exact.name, region: literal.region, exact: true, reason: exact.reason };
+      if (exact.name && exact.similarity >= 0.9)
+        return {
+          candidate: exact.name,
+          region: literal.region,
+          exact: exact.similarity === 1,
+          dictionaryValidated: true,
+          reason: exact.reason,
+        };
     }
     const parsed = this.core.parseMap(raw);
     const region = parsed?.region ?? '',
@@ -216,10 +222,17 @@ export class BrowserRecognition {
         candidate: null,
         region,
         exact: false,
+        dictionaryValidated: false,
         reason: 'Structured region and complete map title are required.',
       };
     const match = matchMapName(name);
-    return { candidate: match.name, region, exact: match.similarity === 1, reason: match.reason };
+    return {
+      candidate: match.name,
+      region,
+      exact: match.similarity === 1,
+      dictionaryValidated: !!match.name && match.similarity >= 0.9,
+      reason: match.reason,
+    };
   }
   async recognize(image: ImageData, force = false): Promise<BrowserObservation> {
     const t = performance.now();
@@ -239,11 +252,14 @@ export class BrowserRecognition {
       /^[A-Za-z0-9_-]{2,24}$/.test(normalized) &&
       !JOBS.has(normalized.toLowerCase()) &&
       character.confidence >= 0.85;
-    // Dictionary-exact, fully localized structured labels enter the same
-    // multi-frame gate as native unchecked-confidence maps. Fuzzy OCR still
-    // requires recognition quality; no blanket confidence threshold is lowered.
+    // Fully localized structured labels that have a strong dictionary match
+    // enter the same multi-frame gate as native unchecked-confidence maps.
+    // This is scoped to the structured map title; the raw OCR confidence is
+    // still reported separately and no global OCR threshold is lowered.
     const mapValid =
-      pixel.localized && !!parsed.candidate && (parsed.exact || map.confidence >= 0.8);
+      pixel.localized &&
+      !!parsed.candidate &&
+      (parsed.exact || parsed.dictionaryValidated || map.confidence >= 0.8);
     const { readings, ...localization } = pixel;
     return {
       map: mapValid ? parsed.candidate : null,
@@ -297,21 +313,30 @@ export function literalStructuredMap(raw: string): { region: string; name: strin
   // The compact header is rendered as `Region : Map name`, but the tiny
   // separator is frequently dropped by Tesseract (the saved live failures
   // contained `Kerning City Subway Transfer Area`). Recover only a split
-  // whose right-hand side is an exact entry in our Maple map dictionary. This
+  // whose right-hand side is a strong entry in our Maple map dictionary. This
   // keeps arbitrary scenery text from becoming a structured map reading and
   // never guesses a Roman/numeric suffix.
   const words = lines[0].split(/\s+/).filter(Boolean);
-  const candidates: Array<{ region: string; name: string }> = [];
+  const candidates: Array<{ region: string; name: string; similarity: number }> = [];
   for (let split = 1; split < words.length; split += 1) {
     const region = words.slice(0, split).join(' ');
     const name = words.slice(split).join(' ');
     const match = matchMapName(name);
-    if (region.length >= 2 && match.name && match.similarity === 1)
-      candidates.push({ region, name: match.name });
+    // Keep a high-similarity fuzzy title as well as an exact title. This
+    // repairs one-character OCR errors in long names (for example North ->
+    // Moth) without allowing a short exact suffix to hide the real title.
+    if (region.length >= 2 && match.name && match.similarity >= 0.9)
+      candidates.push({ region, name, similarity: match.similarity });
   }
-  // Prefer the longest exact title if a title family creates more than one
-  // valid suffix; the region is the remaining left-hand text.
-  return candidates.sort((a, b) => b.name.length - a.name.length)[0] ?? null;
+  // Prefer the longest strong title if a title family creates more than one
+  // valid suffix; the region is the remaining left-hand text. A short exact
+  // suffix such as `Kerning City` must not beat the full six-word title.
+  const best = candidates.sort(
+    (a, b) =>
+      b.name.split(/\s+/).length - a.name.split(/\s+/).length ||
+      b.similarity - a.similarity,
+  )[0];
+  return best ? { region: best.region, name: best.name } : null;
 }
 
 export function characterShapeAgrees(bitmapText: string, ocrText: string) {

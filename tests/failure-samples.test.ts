@@ -37,6 +37,10 @@ describe('bounded local failure samples', () => {
       region: 'Victoria Road',
       name: 'Rocky Road II',
     });
+    expect(literalStructuredMap('Victoria Road Construction Site Moth of Kerning City')).toEqual({
+      region: 'Victoria Road',
+      name: 'Construction Site Moth of Kerning City',
+    });
     expect(literalStructuredMap('ordinary scenery text')).toBeNull();
   });
   it('ignores brief transitions, saves persistent failures once and enforces cooldown', () => {
