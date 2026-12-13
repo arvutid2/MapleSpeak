@@ -2,6 +2,7 @@ import type { MapLocation } from '@maple-voice/shared';
 import type { DetectionProvider } from './DetectionProvider';
 import { BrowserDetectionState } from './browserState';
 import { requestNativeCaptureSize, type CaptureSizing } from './nativeCaptureSize';
+import { FAILURE_CAPTURE_KEY, saveFailureSample } from './failureSamples';
 /** Owns capture + one local Worker; never opens the native WebSocket or uploads pixels. */
 export class BrowserDetectionProvider implements DetectionProvider {
   readonly mode = 'browser' as const;
@@ -146,6 +147,12 @@ export class BrowserDetectionProvider implements DetectionProvider {
           if (!this.usingStreamFrames) this.schedule(1500);
         } else if (data.type === 'capture_ended') {
           this.stop();
+        } else if(data.type==='failure_sample'){
+          void saveFailureSample(data.sample).catch(error=>{
+            window.dispatchEvent(new CustomEvent('maple-failure-capture-error',{detail:String(error)}));
+          });
+        } else if(data.type==='failure_capture_error'){
+          window.dispatchEvent(new CustomEvent('maple-failure-capture-error',{detail:data.message}));
         }
       };
       this.worker.onerror = (event) => {
@@ -154,7 +161,7 @@ export class BrowserDetectionProvider implements DetectionProvider {
           this.emit({ status: 'error', error: event.message, failureClass: 'ocr' });
         }
       };
-      this.worker.postMessage({ type: 'init' });
+      this.worker.postMessage({ type: 'init', collectFailures: localStorage.getItem(FAILURE_CAPTURE_KEY)==='true' });
       this.watchdog = setInterval(() => {
         if (this.frameTime && Date.now() - this.frameTime > 3000 && !this.state.current.capturePaused)
           this.emit({
@@ -246,4 +253,9 @@ export class BrowserDetectionProvider implements DetectionProvider {
     this.state.rescanCharacter();
     this.emit();
   }
+  setFailureCaptureEnabled(enabled:boolean){
+    localStorage.setItem(FAILURE_CAPTURE_KEY,String(enabled));
+    this.worker?.postMessage({type:'failure_capture_settings',enabled});
+  }
+  captureDiagnostic(){this.worker?.postMessage({type:'failure_capture_now'});}
 }

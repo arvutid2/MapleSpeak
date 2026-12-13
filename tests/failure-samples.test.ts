@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest';
+import {
+  FailureCaptureGate,
+  retainedFailureSamples,
+  FAILURE_SAMPLE_LIMITS,
+  type FailureSample,
+} from '../apps/web/src/detection/failureSamples';
+import type { BrowserObservation } from '../apps/web/src/detection/browserRecognition';
+const reading = (raw = 'unknown', map: string | null = null) =>
+  ({
+    map,
+    rawMap: raw,
+    mapReason: 'unreadable',
+    localization: { layout: 'compact' },
+  }) as BrowserObservation;
+const row = (id: string, at: number, bytes: number) =>
+  ({ id, capturedAt: at, bytes }) as FailureSample;
+describe('bounded local failure samples', () => {
+  it('ignores brief transitions, saves persistent failures once and enforces cooldown', () => {
+    const gate = new FailureCaptureGate();
+    expect(gate.consider(reading(), 0)).toBe(false);
+    expect(gate.consider(reading(), 4999)).toBe(false);
+    expect(gate.consider(reading(), 5000)).toBe(true);
+    expect(gate.consider(reading(), 70000)).toBe(false);
+    expect(gate.consider(reading('different'), 64999)).toBe(false);
+    expect(gate.consider(reading('different'), 65000)).toBe(true);
+    gate.consider(reading('', 'Henesys'), 70000);
+    expect(gate.consider(reading('new failure'), 120000)).toBe(false);
+    expect(gate.consider(reading('new failure'), 125000)).toBe(true);
+  });
+  it('retains the newest five, caps byte usage and expires old frames', () => {
+    const now = 1000000000;
+    const samples = Array.from({ length: 10 }, (_, i) => row(String(i), now - i * 1000, 1024));
+    expect(retainedFailureSamples(samples, now).map((s) => s.id)).toEqual([
+      '0',
+      '1',
+      '2',
+      '3',
+      '4',
+    ]);
+    expect(
+      retainedFailureSamples(
+        samples.map((s) => ({ ...s, bytes: 8 * 1024 * 1024 })),
+        now,
+      ),
+    ).toHaveLength(2);
+    expect(
+      retainedFailureSamples([row('large', now, FAILURE_SAMPLE_LIMITS.bytes + 1)], now),
+    ).toEqual([]);
+    expect(
+      retainedFailureSamples([row('expired', now - FAILURE_SAMPLE_LIMITS.ageMs - 1, 1024)], now),
+    ).toEqual([]);
+  });
+});

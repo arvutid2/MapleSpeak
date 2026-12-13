@@ -46,6 +46,81 @@ test('real game WINDOW captures: complete HUD name and caption-offset map header
   }
 });
 
+test('real Kerning City failure: full HUD cells, OCR, distinct-frame confirmation and bounded title', async ({
+  page,
+}) => {
+  test.skip(process.env.TEST_BROWSER_IMAGES !== '1', 'Requires explicitly saved real game frames.');
+  const manifest = JSON.parse(
+    readFileSync('tests/fixtures/browser-detector/kerning-regression.json', 'utf8'),
+  );
+  await page.goto('/');
+  for (const fixture of manifest.fixtures) {
+    expect(createHash('sha256').update(readFileSync(fixture.path)).digest('hex')).toBe(
+      fixture.sha256,
+    );
+    const r = await page.evaluate(
+      async (path) => {
+        // @ts-expect-error Production browser module served by Vite.
+        const { BrowserRecognition } = await import('/src/detection/browserRecognition.ts');
+        // @ts-expect-error Production confirmation module, no substituted readings.
+        const { BrowserDetectionState } = await import('/src/detection/browserState.ts');
+        const i = new Image();
+        i.src = '/@fs/' + path;
+        await i.decode();
+        const c = new OffscreenCanvas(i.width, i.height),
+          ctx = c.getContext('2d')!;
+        ctx.drawImage(i, 0, 0);
+        const pixels = ctx.getImageData(0, 0, i.width, i.height),
+          d = await BrowserRecognition.create(),
+          state = new BrowserDetectionState();
+        try {
+          const reads = [];
+          for (let n = 1; n <= 3; n++) {
+            const value = await d.recognize(pixels);
+            state.accept(value, n, n * 200, n * 200);
+            reads.push({
+              map: value.map,
+              region: value.region,
+              character: value.character,
+              tracked: value.localization.tracked,
+            });
+          }
+          const core = state.current;
+          return {
+            reads,
+            state: {
+              map: core.mapName,
+              mapState: core.mapState,
+              character: core.characterName,
+              characterState: core.characterState,
+            },
+            rois: core.diagnostics,
+          };
+        } finally {
+          await d.stop();
+        }
+      },
+      resolve(fixture.path).replaceAll('\\', '/'),
+    );
+    for (const reading of r.reads)
+      expect(reading).toMatchObject({
+        map: fixture.expected.map,
+        region: fixture.expected.region,
+        character: fixture.expected.character,
+      });
+    expect(r.reads.slice(1).every((r: { tracked: boolean }) => r.tracked)).toBe(true);
+    expect(r.state).toEqual({
+      map: fixture.expected.map,
+      mapState: 'current',
+      character: fixture.expected.character,
+      characterState: 'current',
+    });
+    // The full name cell has margin on both sides; no over-wide scenery ROI.
+    expect(r.rois.characterCrop.width).toBeGreaterThan(240);
+    if(fixture.expected.layout==='expanded')expect(r.rois.minimapMapRoi.width).toBeLessThan(400);
+  }
+});
+
 test('real native capture corpus: local WASM/OCR, deterministic repeats and no incorrect accepted labels', async ({
   page,
 }) => {
@@ -108,8 +183,9 @@ test('real native capture corpus: local WASM/OCR, deterministic repeats and no i
       characters++;
     }
   }
-  // Measured PoC floor, not the public acceptance target. Known missed names
-  // remain documented failures; these checks catch regression/new false labels.
-  expect(maps).toBeGreaterThanOrEqual(11);
-  expect(characters).toBeGreaterThanOrEqual(3);
+  const positives = manifest.fixtures.filter(
+    (f: { expected: { map: string | null } }) => f.expected.map !== null,
+  ).length;
+  expect(maps).toBe(positives);
+  expect(characters).toBe(positives);
 });

@@ -8,6 +8,33 @@ This repository implements the **Simplified Friends, Party and Guild System** re
 
 Requires Node.js 24 and npm.
 
+For **Browser Detection** (no Windows helper needed):
+
+```powershell
+npm ci
+Copy-Item .env.example .env  # only on a fresh checkout; keep your existing .env
+npm run dev:browser
+```
+
+Open http://127.0.0.1:5173, select **Detection settings → Browser Detection**,
+then **Start Game Detection** and share the actual MapleStory window. Local map
+and character recognition works without sign-in; account/voice features require
+the Supabase/database/LiveKit settings below. Browser WASM/OCR assets are included,
+so running this mode does not require Rust, Visual Studio or native calibration.
+
+For an unreadable map, Browser Detection settings offer **Keep failed detection
+samples on this device** (off by default), **Save diagnostic now**, **Download
+samples**, and **Delete samples**. Samples contain the selected game frame,
+exact native-resolution OCR crops and failure metadata. They remain in this
+browser's IndexedDB: at most five samples / 20 MB, automatic capture after five
+seconds of failure and at most once per minute. Samples older than seven days
+are removed on the next access/cleanup. Downloading is an explicit action that
+creates one `maple-detection-samples.json`; there are no automatic file downloads
+or screenshot uploads. This file may contain visible in-game chat/names, so
+review it before sharing it with a developer.
+
+For the optional Windows companion:
+
 ```powershell
 npm ci
 npm run dev
@@ -20,7 +47,7 @@ Open **http://127.0.0.1:5173**. Without credentials, the app shows a setup state
 The native overlay is a separate Windows executable started by the dev command.
 If you close it with X, use **Open overlay** in the website's **Voice status**
 panel to restore it, without a keyboard shortcut or Google login. `npm run overlay`
-also restores the existing window. It displays the same confirmed native readings and
+also restores the existing window. It displays the selected detection provider's map/name state and
 the browser's existing LiveKit/Friends/Party/Guild state through a loopback
 bridge, without capturing or injecting into MapleStory. All controls are
 mouse-only. See [the overlay guide](docs/native-overlay.md) for persistence

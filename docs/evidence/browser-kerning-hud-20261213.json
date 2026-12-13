@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-13",
+  "source": "Actual MapleStory getDisplayMedia and native WGC captures; no mocked OCR output or expected-name substitution.",
+  "failure": {
+    "frame": ".local/browser-poc/kerning-before/frame.png",
+    "sha256": "37dce940cfbd4757ecc59af1c319f695b74761fc028da08e3fa5db6d846cd791",
+    "size": [2560, 1440],
+    "anchorScore": 0.99999994,
+    "rawMap": "Victoria Road\nHerning City",
+    "ocrConfidence": 0.73,
+    "acceptedMap": null,
+    "originalMapRoi": [90, 51, 750, 60],
+    "originalCharacterRoi": [650, 1408, 216, 26]
+  },
+  "correctedOffline": {
+    "browserFrame": {"map":"Kerning City","region":"Victoria Road","character":"MasterPaint"},
+    "wgcFrame": {"map":"Kerning City","region":"Victoria Road","character":"MasterPaint"},
+    "mapRoi": [90, 51, 348, 60],
+    "characterRoi": [640, 1404, 262, 32],
+    "jobRoi": [640, 1372, 262, 32],
+    "ocrConfidence": 0.93,
+    "confirmation": "Production BrowserDetectionState confirms actual recognition output over distinct frame IDs; duplicate cached callbacks are not counted."
+  },
+  "live": {
+    "map": "Kerning City",
+    "region": "Victoria Road",
+    "character": "MasterPaint",
+    "layout": "expanded",
+    "observations": 35,
+    "correctMaps": 35,
+    "correctCharacters": 35,
+    "websiteMapState": "current",
+    "websiteCharacterState": "current",
+    "firstProcessingMs": 471.1,
+    "warmMedianMs": 5.9,
+    "warmP95Ms": 8.1,
+    "warmMaximumMs": 9.5,
+    "firstToSecondDistinctObservationMs": 270,
+    "scope": "One unchanged real game map. Warm processing excludes startup/capture negotiation; this is not an end-to-end transition population benchmark.",
+    "sourceFrame": ".local/browser-poc/kerning-live-after/frame.png"
+  },
+  "existingRealCorpus": {
+    "manifest": "tests/fixtures/browser-detector/manifest.json",
+    "totalFrames": 14,
+    "positiveFrames": 13,
+    "exactAcceptedMaps": 13,
+    "exactAcceptedCharacters": 13,
+    "negativeFrames": 1,
+    "falseAcceptedMaps": 0,
+    "falseAcceptedCharacters": 0,
+    "deterministicRepeats": 3,
+    "resolutions": ["1366x768", "2560x1440"],
+    "layouts": ["expanded", "compact", "text_only", "hidden"],
+    "actualCharacterSpellings": ["MasterPaint", "ProudGay"],
+    "note": "The corpus is finite and already inspected. This does not certify unseen maps, characters or UI scales. Previous holdout filenames are retained for provenance; these are now regression frames."
+  },
+  "preservation": {
+    "nativeRecognizerModified": false,
+    "nativeReleaseExeSha256": "9f4349413c8e3b550414f28643e4cbe42c2a78b6c60229f1953a94577824ed57",
+    "standaloneOverlaySha256": "194257e6ad2e3200cc845f126857a1f83d614b1cfba252a8558a20c1b3f2e09b",
+    "bothMatchPreBrowserCheckpoint": true
+  },
+  "verification": {
+    "unitTests": "98/98 passed",
+    "realImageTests": "3/3 passed, including original window captures, Kerning failure and full corpus",
+    "voiceRegression": "Real browser capture replay through actual local LiveKit, A-B-A transitions and Party preservation passed. Test-only account authentication; no new Google sign-in claim.",
+    "productionBuild": "passed"
+  }
+}

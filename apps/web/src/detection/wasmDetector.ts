@@ -9,14 +9,18 @@ export interface PixelReading {
   confidence: number;
   hash: string;
   cached: boolean;
+  complete?: boolean;
   settleFrames: number;
   roi?: Box;
   prepared?: { width: number; height: number; rgba: number[] };
+  alternate?: { width: number; height: number; rgba: number[] };
+  nativeGrid?: { width: number; height: number; rgba: number[] };
 }
 export interface PixelResult {
   layout: 'expanded' | 'compact' | 'text_only' | 'hidden' | 'unknown';
   localized: boolean;
   hudVerified: boolean;
+  hudCell?: Box;
   scale: number;
   tracked: boolean;
   anchor?: Box;

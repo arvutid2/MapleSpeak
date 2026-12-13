@@ -1013,6 +1013,8 @@ export function App() {
                   {mode === 'map' && (
                     <MapCapturePanel
                       provider={detectionMode} onProvider={selectDetectionProvider}
+                      onFailureCapture={enabled=>detector.current?.setFailureCaptureEnabled(enabled)}
+                      onCaptureDiagnostic={()=>detector.current?.captureDiagnostic()}
                       signedIn={false}
                       location={mapLocation}
                       presentation={mapPresentation}
@@ -1101,6 +1103,8 @@ export function App() {
                     <MapCapturePanel
                       signedIn={signedIn}
                       provider={detectionMode} onProvider={selectDetectionProvider}
+                      onFailureCapture={enabled=>detector.current?.setFailureCaptureEnabled(enabled)}
+                      onCaptureDiagnostic={()=>detector.current?.captureDiagnostic()}
                       location={mapLocation}
                       presentation={mapPresentation}
                       world={mapWorld}

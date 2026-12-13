@@ -93,6 +93,8 @@ export class DetectionSession implements DetectionProvider {
   rescanCharacter() {
     this.provider.rescanCharacter();
   }
+  setFailureCaptureEnabled(enabled:boolean){this.provider.setFailureCaptureEnabled?.(enabled);}
+  captureDiagnostic(){this.provider.captureDiagnostic?.();}
   setManual(value: string) {
     this.provider.setManual(value);
   }

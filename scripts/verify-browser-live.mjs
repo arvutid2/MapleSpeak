@@ -168,12 +168,27 @@ try {
   for (const [name, url] of Object.entries(capture.images ?? {}))
     writeFileSync(`${out}/${name}.png`, Buffer.from(url.split(',')[1], 'base64'));
   delete capture.images;
+  let sampleCheck;
+  if (process.env.LIVE_CAPTURE_SAMPLE_TEST === '1') {
+    const panel = page.getByRole('region', { name: 'Local recognition samples' });
+    const enabled = panel.getByRole('checkbox');
+    if (await enabled.isChecked())
+      throw Error('Fresh capture unexpectedly enables diagnostic collection.');
+    await panel.getByRole('button', { name: 'Save diagnostic now', exact: true }).click();
+    await panel.getByText(/^1\/5 samples/).waitFor();
+    const downloaded = page.waitForEvent('download');
+    await panel.getByRole('button', { name: 'Download samples', exact: true }).click();
+    await (await downloaded).saveAs(`${out}/diagnostic-samples.json`);
+    await panel.getByRole('button', { name: 'Delete samples', exact: true }).click();
+    await panel.getByText(/^0\/5 samples/).waitFor();
+    sampleCheck = { defaultOff: true, manualCaptureSaved: true, downloaded: true, deleted: true };
+  }
   // Browser mode now prefers the same native overlay as Native mode.  The
   // Document PiP view is only a fallback when the native companion is absent,
   // so this live probe must not require a separate Browser overlay button.
   const pipButton = page.getByRole('button', { name: 'Browser overlay', exact: true });
   let pip = 'unsupported';
-  if (await pipButton.count() && await pipButton.isEnabled()) {
+  if ((await pipButton.count()) && (await pipButton.isEnabled())) {
     try {
       await pipButton.click();
       await page.waitForFunction(() =>
@@ -190,6 +205,7 @@ try {
     }
   }
   await page.screenshot({ path: '.local/browser-poc/live-browser.png', fullPage: true });
+  await page.screenshot({ path: `${out}/website.png`, fullPage: true });
   const result = {
     source:
       'Actual browser getDisplayMedia against the live MapleStory window; no fixture pixels injected.',
@@ -198,7 +214,9 @@ try {
     postRequests: requests,
     pip,
     capture,
+    sampleCheck,
   };
+  writeFileSync(`${out}/result.json`, JSON.stringify(result, null, 2));
   writeFileSync('.local/browser-poc/live-result.json', JSON.stringify(result, null, 2));
   writeFileSync(`${out}/result.json`, JSON.stringify(result, null, 2));
   const last = capture.readings?.at(-1)?.result;

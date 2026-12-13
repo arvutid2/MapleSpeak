@@ -3,6 +3,7 @@ import { Check, CheckCircle2, ChevronDown, Globe2, MapPinned, MonitorUp, Pencil,
 import type { MapLocation, OcrBox } from '@maple-voice/shared';
 import { displayMapChannel, MAPLE_WORLDS, MAPLE_CHANNELS } from './mapVoice';
 import type { MapPresentation } from './detection/mapPresentation';
+import { BrowserFailureSamplesPanel } from './detection/BrowserFailureSamplesPanel';
 
 type Props = {
   signedIn: boolean;
@@ -24,12 +25,14 @@ type Props = {
   onlineCount?: number;
   provider?: 'native' | 'browser';
   onProvider?: (provider:'native'|'browser')=>void;
+  onFailureCapture?: (enabled:boolean)=>void;
+  onCaptureDiagnostic?: ()=>void;
 };
 
 export function MapCapturePanel({
   signedIn, location, presentation, world, channel, autoJoin, transitionTone,
   onWorld, onChannel, onAutoJoin, onTransitionTone, onStart, onStop, onManual,
-  editingContext, onEditingContextChange, onlineCount = 0,provider='native',onProvider,
+  editingContext, onEditingContextChange, onlineCount = 0,provider='native',onProvider,onFailureCapture,onCaptureDiagnostic,
 }: Props) {
   const [map, setMap] = useState('');
   const [showManual, setShowManual] = useState(false);
@@ -111,6 +114,7 @@ export function MapCapturePanel({
           <button className="secondary compact"><Check size={16} /> Confirm</button>
         </form>}
         <OcrDiagnosticsPanel location={location} />
+        {provider==='browser'&&onFailureCapture&&onCaptureDiagnostic&&<BrowserFailureSamplesPanel active={location.captureConnection==='connected'} onEnabled={onFailureCapture} onCapture={onCaptureDiagnostic}/>}
       </details>
     </section>
   );

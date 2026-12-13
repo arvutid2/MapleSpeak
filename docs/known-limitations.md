@@ -1,5 +1,40 @@
 # Known limitations
 
+## Local failure samples
+
+Collection is opt-in and Browser Mode only. Samples are stored in that browser
+profile's IndexedDB, not on the Maple Voice server; clearing browser site data
+removes them. Storage restrictions/quota can prevent capture, with an explicit
+diagnostic error. At most five samples / 20 MB are retained; seven-day expiry is
+enforced on the next access/cleanup, not by a service running after the browser
+closes. Samples include the selected game frame and may include in-game chat.
+Export is manual and embeds PNGs in JSON; screenshots are never uploaded
+automatically. Native helper capture behavior is unchanged.
+
+Subway Ticketing Booth's newly pinned compact frame is recognized after the
+single-line fallback preserves its visible region separator. This fixes a
+structured parsing failure despite a complete dictionary entry; it does not
+prove all unseen labels/font scales are recognized.
+
+## Recognition coverage after the Kerning City correction
+
+Browser now reads the actual expanded Kerning City capture and the full bottom
+HUD identity cell, independently of the measured width of one character name.
+All 13 positive frames in the existing real-image corpus return exact map/name
+labels; the one negative remains rejected. `ProudGay`, `Primeval Forest I` and
+the earlier Subway area suffix are included. These are regression measurements,
+not evidence that every possible name, map, UI theme or screen scale works.
+Only two different actual character spellings are represented in this corpus;
+the new full-cell geometry removes name-length clipping but cannot guarantee
+arbitrary OCR glyphs. Incomplete edge-touching names are rejected safely.
+
+The current live measurement is one unchanged 1440p expanded Kerning City run
+(35/35 readings), not new manual gameplay through every layout or resolution.
+Cold full-client relocation in the old compact Free Market fixture still takes
+about two seconds; fast cached ROI work is not end-to-end startup latency.
+Earlier 11/13-map figures below describe the initial PoC and are superseded for
+the pinned saved corpus by this correction.
+
 ## Background capture
 
 Chrome-family browsers with `MediaStreamTrackProcessor` use the capture stream

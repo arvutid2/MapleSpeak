@@ -1,9 +1,10 @@
 //! Browser adapter over the checkpointed mpl-ocr modules. No Windows capture/OCR.
 #![allow(dead_code)]
 include!("native_geometry.rs");
+include!("browser_geometry.rs");
 use std::{collections::BTreeMap,sync::Mutex};
 use mapleocr_imgproc::{BgraImage,best_phase,to_native_phase,hash_pixels};
-use mapleocr_layout::{Layout,calibrate_selected,refine_character_name_roi,AnchorFix,AnchorSearch};
+use mapleocr_layout::{Layout,calibrate_selected,AnchorFix,AnchorSearch};
 use mapleocr_recog::{Atlas,glyph::{Bitmap,Glyph},preprocess::{self,Key,Crop}};
 use serde::Deserialize;
 use serde_json::{json,Value};
@@ -87,15 +88,17 @@ impl Detector{
      }
     }else{c=calibrate_selected(&layout,img,Some(&self.profiles[self.profile]),None);}
    }
-   refine_character_name_roi(&mut c);self.mode=configure_minimap_layout(&mut c,img);
+   self.mode=configure_minimap_layout(&mut c,img);
    // Off-origin strips require the original WORLD anchor threshold as well as
    // native panel geometry. A matching word elsewhere in scenery cannot pass.
    if !self.mode.visible(){if let Some(panel)=strip{if anchor_matched(&c,"minimap_world")||anchor_matched(&c,"minimap_world_gray"){if let Some(roi)=text_only_roi(panel,img){self.mode=MinimapLayout::TextOnly;c.minimap_panel=Some(panel);c.rois.insert("map_name".into(),roi);c.capture.insert("map_name".into(),roi);}}}}
    if self.mode==MinimapLayout::Compact{if let Some(panel)=c.minimap_panel{if let Some(rect)=text_only_roi(panel,img){c.rois.insert("map_name".into(),rect);c.capture.insert("map_name".into(),rect);}}}
    self.calib=Some(c);
   }
-  let c=self.calib.as_ref().unwrap();let layout=self.mode;
-  let visible=layout.visible();let hud=anchor_matched(c,"status_lv");
+  let c=self.calib.as_mut().unwrap();let layout=self.mode;
+  let hud_cell=browser_hud_cells(c,img);
+  let title_bounded=layout!=MinimapLayout::Expanded || browser_expanded_title(c,img).is_some();
+  let visible=layout.visible()&&title_bounded;let hud=hud_cell.is_some();
   let mut readings=BTreeMap::new();
   for kind in ["map_name","character_name","job"]{
    let valid=if kind=="map_name"{visible}else{hud};
@@ -103,7 +106,7 @@ impl Detector{
    let rect=c.rois[kind];let raw=img.crop(rect);
    let compact=kind=="map_name"&&layout!=MinimapLayout::Expanded;
    let key=if compact{Key::Dark}else{Key::White};
-   let crop=if kind=="map_name"&&!compact{Crop::Panel}else{Crop::None};
+   let crop=Crop::None;
    let bounds=preprocess::crop_rect(raw,crop);let pixels=raw.crop(bounds);
    let hash=hash_pixels(&pixels.to_owned().data);
    if let Some((old,value))=self.cache.get(kind){if *old==hash{let mut value=value.clone();value["cached"]=json!(true);readings.insert(kind,value);continue;}}
@@ -113,13 +116,43 @@ impl Detector{
    let bitmap=Bitmap::binarize(&native);
    let font=if kind=="map_name"&&!compact{1}else{0};
    let result=self.fonts[font].read_bitmap(bitmap);
-   let prepared=preprocess::prepare(pixels,key,Crop::None,8,3.0);
+   // Normalize OCR text height across source resolutions. The former fixed
+   // 3x enlargement made 1440p letters almost six native pixels wide and
+   // turned K into H in the independently captured Kerning City header.
+   let upscale=if kind=="map_name"&&!compact {3.0/c.scale}else{3.0};
+   let prepared=preprocess::prepare(pixels,key,Crop::None,8,upscale);
    let mut rgba=prepared.data;for p in rgba.chunks_exact_mut(4){p.swap(0,2);}
-   let value=json!({"text":result.lines.join("\n"),"confidence":result.confidence.unwrap_or(0.),"hash":hash.to_string(),"settleFrames":self.layout.rois[kind].settle_frames,"cached":false,"roi":rect,"crop":bounds,"prepared":{"width":prepared.width,"height":prepared.height,"rgba":rgba}});
-   let mut cached=value.clone();cached.as_object_mut().unwrap().remove("prepared");
+   let mut value=json!({"text":result.lines.join("\n"),"confidence":result.confidence.unwrap_or(0.),"hash":hash.to_string(),"settleFrames":self.layout.rois[kind].settle_frames,"cached":false,"roi":rect,"crop":bounds,"prepared":{"width":prepared.width,"height":prepared.height,"rgba":rgba}});
+   if kind=="map_name"&&!compact&&c.scale>1.1 {
+    let alt=preprocess::prepare(pixels,key,Crop::None,8,3.0);
+    let mut rgba=alt.data;for p in rgba.chunks_exact_mut(4){p.swap(0,2);}
+    value["alternate"]=json!({"width":alt.width,"height":alt.height,"rgba":rgba});
+   }
+   if kind=="character_name" {
+    // Ink touching the captured cell boundary is truncated evidence, even if
+    // the OCR can form a syntactically valid shorter player name from it.
+    let touches=(0..ink.width).any(|x|ink.at(x,0)>128. || ink.at(x,ink.height-1)>128.)
+        || (0..ink.height).any(|y|ink.at(0,y)>128. || ink.at(ink.width-1,y)>128.);
+    value["complete"]=json!(!touches);
+   }
+   if kind=="character_name" || kind=="map_name" {
+    // Same native-grid reconstruction already used by the glyph matcher,
+    // exposed to the fallback rather than recognizing oversized HUD letters.
+    let map_grid=if kind=="map_name" {Some(ink.resize((ink.width as f32/c.scale).round().max(1.) as u32,(ink.height as f32/c.scale).round().max(1.) as u32))}else{None};
+    let grid=map_grid.as_ref().unwrap_or(&native);
+    let mut normalized=BgraImage::new(grid.width,grid.height);
+    for (i,&v) in grid.data.iter().enumerate(){
+     normalized.data[i*4..i*4+3].fill(255-v.round().clamp(0.,255.) as u8);normalized.data[i*4+3]=255;
+    }
+    let alt=preprocess::prepare(normalized.view(),Key::Raw,Crop::None,8,1.0);
+    // Raw adds padding; the browser adapter segments the line and normalizes
+    // its font height for the independent single-line OCR fallback.
+    value["nativeGrid"]=json!({"width":alt.width,"height":alt.height,"rgba":alt.data});
+   }
+   let mut cached=value.clone();for key in ["prepared","alternate","nativeGrid"]{cached.as_object_mut().unwrap().remove(key);}
    self.cache.insert(kind.to_owned(),(hash,cached));readings.insert(kind,value);
   }
-  json!({"layout":layout.as_str(),"localized":visible,"hudVerified":hud,"scale":c.scale,"tracked":tracked,"anchor":minimap_anchor_rect(c,layout),"calibration":c,"readings":readings,"frameId":self.frames})
+  json!({"layout":layout.as_str(),"localized":visible,"hudVerified":hud,"hudCell":hud_cell,"scale":c.scale,"tracked":tracked,"anchor":minimap_anchor_rect(c,layout),"calibration":c,"readings":readings,"frameId":self.frames})
  }
 }
 static DETECTOR:Mutex<Option<Detector>>=Mutex::new(None);

@@ -59,7 +59,10 @@ export class BrowserRecognition {
   private ocr: Worker | null = null;
   private readonly cache = new Map<string, { text: string; confidence: number }>();
   private readonly fallbackAt = new Map<'map' | 'character', number>();
-  private readonly fallbackResult = new Map<'map' | 'character', { text: string; confidence: number }>();
+  private readonly fallbackResult = new Map<
+    'map' | 'character',
+    { text: string; confidence: number }
+  >();
   private constructor(
     private readonly core: WasmDetector,
     private readonly backend: 'hybrid' | 'bitmap' | 'tesseract',
@@ -74,7 +77,7 @@ export class BrowserRecognition {
     this.fallbackAt.clear();
     this.fallbackResult.clear();
   }
-  private async read(field: PixelReading, kind: 'map' | 'character', force = false) {
+  private async read(field: PixelReading, kind: 'map' | 'character', singleLine = false) {
     if (!field.hash) return { text: '', confidence: 0, engine: 'none' };
     const key = kind + field.hash;
     const cached = this.cache.get(key);
@@ -105,7 +108,7 @@ export class BrowserRecognition {
         .putImageData(new ImageData(new Uint8ClampedArray(p.rgba), p.width, p.height), 0, 0);
       const image = await canvas.convertToBlob({ type: 'image/png' });
       this.ocr ??= await createBrowserOcr();
-      const recognizePass = async (psm: '6' | '7' | '13') => {
+      const recognizePass = async (psm: '6' | '7' | '13', input = image) => {
         await this.ocr!.setParameters({
           tessedit_pageseg_mode: psm as import('tesseract.js').PSM,
           tessedit_char_whitelist:
@@ -115,8 +118,22 @@ export class BrowserRecognition {
           preserve_interword_spaces: '1',
           user_defined_dpi: '150',
         });
-        const r = await this.ocr!.recognize(image);
+        const r = await this.ocr!.recognize(input);
         return { text: r.data.text.trim(), confidence: r.data.confidence / 100 };
+      };
+      const variantImage = async (p: NonNullable<PixelReading['prepared']>, scale = 1) => {
+        const c = new OffscreenCanvas(p.width, p.height);
+        c.getContext('2d')!.putImageData(
+          new ImageData(new Uint8ClampedArray(p.rgba), p.width, p.height),
+          0,
+          0,
+        );
+        if (scale === 1) return c.convertToBlob({ type: 'image/png' });
+        const out = new OffscreenCanvas(p.width * scale, p.height * scale),
+          ctx = out.getContext('2d')!;
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(c, 0, 0, out.width, out.height);
+        return out.convertToBlob({ type: 'image/png' });
       };
       const primary = await recognizePass(kind === 'character' ? '7' : '6');
       if (kind === 'character' && primary.confidence < 0.85) {
@@ -129,11 +146,50 @@ export class BrowserRecognition {
         const alternate = await recognizePass('13');
         if (characterShapeAgrees(field.text, alternate.text)) {
           result = { text: alternate.text, confidence: 0.9, engine: 'tesseract-dual-agreement' };
+        } else if (field.nativeGrid) {
+          const reconstructed = await recognizePass(
+            '7',
+            await characterLineImage(field.nativeGrid),
+          );
+          // Keep the existing 0.85 OCR threshold. Independently reconstructed
+          // letters must also agree with sparse-line OCR and known bitmap
+          // glyphs, rather than a remembered account/profile spelling.
+          const agreed =
+            reconstructed.text === alternate.text &&
+            reconstructed.confidence >= 0.85 &&
+            matchingCharacterShape(field.text, reconstructed.text, 0);
+          result = agreed
+            ? {
+                text: reconstructed.text,
+                confidence: reconstructed.confidence,
+                engine: 'tesseract-raster-agreement',
+              }
+            : { text: primary.text, confidence: primary.confidence, engine: 'tesseract-wasm' };
         } else {
           result = { text: primary.text, confidence: primary.confidence, engine: 'tesseract-wasm' };
         }
       } else {
         result = { text: primary.text, confidence: primary.confidence, engine: 'tesseract-wasm' };
+      }
+      if (kind === 'map' && field.alternate && !this.map(result.text).exact) {
+        const alternate = await recognizePass('6', await variantImage(field.alternate));
+        // Different font scales need different sampling. Keep the original
+        // native fallback for difficult suffixes; prefer only an unambiguous
+        // exact dictionary result, never a nearest-name guess with less proof.
+        if (this.map(alternate.text).exact)
+          result = { ...alternate, engine: 'tesseract-alternate-scale' };
+      }
+      if (kind === 'map' && field.nativeGrid && !this.map(result.text).exact) {
+        const reconstructed = await recognizePass('6', await variantImage(field.nativeGrid, 3));
+        if (this.map(reconstructed.text).exact)
+          result = { ...reconstructed, engine: 'tesseract-native-grid' };
+      }
+      if (kind === 'map' && singleLine && !this.map(result.text).exact) {
+        // A visible ':' is sometimes erased by block segmentation. Read the
+        // actual single-line pixels in sparse mode before declaring the region
+        // absent. No region/name separator is invented from the dictionary.
+        const line = await recognizePass('13');
+        if (this.map(line.text).exact) result = { ...line, engine: 'tesseract-single-line' };
       }
       this.fallbackAt.set(kind, performance.now());
       this.fallbackResult.set(kind, { text: result.text, confidence: result.confidence });
@@ -160,12 +216,17 @@ export class BrowserRecognition {
     const t = performance.now();
     const pixel = this.core.detect(image, force);
     const localizedAt = performance.now();
-    const map = await this.read(pixel.readings.map_name, 'map');
+    const map = await this.read(
+      pixel.readings.map_name,
+      'map',
+      pixel.layout === 'compact' || pixel.layout === 'text_only',
+    );
     const character = await this.read(pixel.readings.character_name, 'character');
     const parsed = this.map(map.text);
     const normalized = character.text.trim();
     const characterValid =
       pixel.hudVerified &&
+      pixel.readings.character_name.complete !== false &&
       /^[A-Za-z0-9_-]{2,24}$/.test(normalized) &&
       !JOBS.has(normalized.toLowerCase()) &&
       character.confidence >= 0.85;
@@ -193,7 +254,11 @@ export class BrowserRecognition {
         ? character.engine === 'tesseract-dual-agreement'
           ? 'Verified bottom-HUD geometry; bitmap and sparse Tesseract glyphs agree.'
           : 'Verified bottom-HUD geometry and character syntax.'
-        : 'HUD localization, complete name or recognition quality not verified.',
+        : !pixel.hudVerified
+          ? 'HUD identity cell boundaries were not verified.'
+          : pixel.readings.character_name.complete === false
+            ? 'Name ink touches a captured cell boundary; truncated text rejected.'
+            : 'Complete name or recognition quality not verified.',
       localization,
       ocrMs: performance.now() - localizedAt,
       totalMs: performance.now() - t,
@@ -207,6 +272,9 @@ export class BrowserRecognition {
 }
 
 export function characterShapeAgrees(bitmapText: string, ocrText: string) {
+  return matchingCharacterShape(bitmapText, ocrText, 0.65);
+}
+function matchingCharacterShape(bitmapText: string, ocrText: string, knownFraction: number) {
   const bitmap = bitmapText.replace(/[^A-Za-z0-9?]/g, '');
   const ocr = ocrText.replace(/[^A-Za-z0-9]/g, '');
   if (bitmap.length < 2 || ocr.length < 2 || bitmap.length !== ocr.length) return false;
@@ -217,5 +285,39 @@ export function characterShapeAgrees(bitmapText: string, ocrText: string) {
     known += 1;
     if (bitmap[i].toLowerCase() === ocr[i].toLowerCase()) matches += 1;
   }
-  return known >= 4 && matches === known && known / bitmap.length >= 0.65;
+  return known >= 4 && matches === known && known / bitmap.length >= knownFraction;
+}
+
+/** Segment the complete cell after capture, then normalize font height. */
+async function characterLineImage(p: NonNullable<PixelReading['nativeGrid']>) {
+  return normalizedLineImage(p, { x: 0, y: 0, w: p.width, h: p.height });
+}
+async function normalizedLineImage(
+  p: NonNullable<PixelReading['prepared']>,
+  region: { x: number; y: number; w: number; h: number },
+) {
+  let x0 = p.width,
+    y0 = p.height,
+    x1 = 0,
+    y1 = 0;
+  for (let y = region.y; y < region.y + region.h; y++)
+    for (let x = region.x; x < region.x + region.w; x++) {
+      if (p.rgba[(y * p.width + x) * 4] >= 128) continue;
+      x0 = Math.min(x, x0);
+      x1 = Math.max(x + 1, x1);
+      y0 = Math.min(y, y0);
+      y1 = Math.max(y + 1, y1);
+    }
+  const source = new OffscreenCanvas(p.width, p.height);
+  source
+    .getContext('2d')!
+    .putImageData(new ImageData(new Uint8ClampedArray(p.rgba), p.width, p.height), 0, 0);
+  const height = 24,
+    width = Math.max(1, Math.round(((x1 - x0) * height) / Math.max(1, y1 - y0)));
+  const output = new OffscreenCanvas(width + 32, height + 32),
+    ctx = output.getContext('2d')!;
+  ctx.fillStyle = 'white';
+  ctx.fillRect(0, 0, output.width, output.height);
+  ctx.drawImage(source, x0, y0, Math.max(1, x1 - x0), Math.max(1, y1 - y0), 16, 16, width, height);
+  return output.convertToBlob({ type: 'image/png' });
 }

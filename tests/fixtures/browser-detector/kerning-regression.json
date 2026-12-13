@@ -1,0 +1,35 @@
+{
+  "note": "Actual 2026-12-13 captures, saved only by an explicit local debug action. No expected names are injected into OCR. Local full frames are intentionally excluded from Git.",
+  "fixtures": [
+    {
+      "path": ".local/browser-poc/subway-booth-before/frame.png",
+      "sha256": "5b11c634a6680ee77617ea4a29a102bd22301f6f0d4fc4ed4e0e7686d3afbda6",
+      "expected": {
+        "map": "Subway Ticketing Booth",
+        "region": "Victoria Road",
+        "character": "MasterPaint",
+        "layout": "compact"
+      }
+    },
+    {
+      "path": ".local/browser-poc/kerning-before/frame.png",
+      "sha256": "37dce940cfbd4757ecc59af1c319f695b74761fc028da08e3fa5db6d846cd791",
+      "expected": {
+        "map": "Kerning City",
+        "region": "Victoria Road",
+        "character": "MasterPaint",
+        "layout": "expanded"
+      }
+    },
+    {
+      "path": ".local/kerning-native-before/0001_full.png",
+      "sha256": "e67c1f2030f962bf4d2ca7d719ca1df96b261ac41ad3f71faa17ad269e9ce252",
+      "expected": {
+        "map": "Kerning City",
+        "region": "Victoria Road",
+        "character": "MasterPaint",
+        "layout": "expanded"
+      }
+    }
+  ]
+}

@@ -34,6 +34,13 @@ copyFileSync(
 // button fixture, without rewriting the native user's profiles.
 const browserAssetsPath = join(dest, 'assets.json');
 const browserAssets = JSON.parse(readFileSync(browserAssetsPath, 'utf8'));
+// Calibration exports may contain the native user's historical name-sized
+// override. Browser names use detected HUD cell boundaries; retain only a
+// generic seed here, with no particular player's measurements or spelling.
+browserAssets.layout = browserAssets.layout.replace(
+  /(  character_name:[^\n]*\n)[\s\S]*?(    recognizer:)/,
+  '$1    anchor: status_lv\n    # Seed only; browser_geometry derives the complete identity cell.\n    rect: [69, 9.5, 101, 14]\n$2',
+);
 const override = JSON.parse(
   readFileSync(join(root, 'packages/browser-detector/calibration-overrides.json'), 'utf8'),
 );

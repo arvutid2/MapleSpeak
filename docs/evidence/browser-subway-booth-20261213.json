@@ -1,0 +1,35 @@
+{
+  "date":"2026-12-13",
+  "source":"Actual 2560x1440 MapleStory window captured with getDisplayMedia; no substituted OCR output.",
+  "fixture":{
+    "path":".local/browser-poc/subway-booth-before/frame.png",
+    "sha256":"5b11c634a6680ee77617ea4a29a102bd22301f6f0d4fc4ed4e0e7686d3afbda6",
+    "layout":"compact",
+    "mapRoi":[3,1,474,36],
+    "worldAnchorScore":0.999813,
+    "before":{"rawMap":"Victoria Foad Subway Ticketing Booth","acceptedMap":null,"reason":"Structured region and complete map title are required."},
+    "after":{"rawMap":"Victoria Road : Subway Ticketing Booth","region":"Victoria Road","map":"Subway Ticketing Booth","character":"MasterPaint","mapConfidence":0.75,"validation":"exact dictionary match"}
+  },
+  "liveRecognition":{"observations":37,"correctMap":37,"correctCharacter":37,"map":"Subway Ticketing Booth","character":"MasterPaint"},
+  "liveDiagnosticWorkflow":{
+    "result":".local/browser-poc/subway-booth-diagnostics/result.json",
+    "screenshot":".local/browser-poc/subway-booth-diagnostics/website.png",
+    "export":".local/browser-poc/subway-booth-diagnostics/diagnostic-samples.json",
+    "observations":21,
+    "correctMapsAndCharacters":21,
+    "defaultOff":true,
+    "manualCaptureSaved":true,
+    "downloaded":true,
+    "deleted":true,
+    "postRequests":[]
+  },
+  "limits":{"sampleCount":5,"payloadBytes":20971520,"expireAfterDays":7,"automaticFailureDurationSeconds":5,"automaticCooldownSeconds":60,"screenshotsUploaded":false},
+  "verification":{
+    "unitTests":"100/100 passed",
+    "realImageRegression":"Original corpus, window captures and Kerning/Subway frames passed",
+    "storage":"Actual IndexedDB persist, cap, export and delete passed",
+    "automaticCollection":"Real negative frame through production Worker: disabled saves none; opted-in persistent failure saves one complete frame",
+    "build":"passed"
+  },
+  "scope":"Unchanged-map live checks and finite saved-frame regressions. This is not a claim that every possible map/name/UI scale has been tested. Full images remain local and ignored by Git."
+}

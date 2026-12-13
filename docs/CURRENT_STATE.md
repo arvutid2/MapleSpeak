@@ -1,5 +1,82 @@
 # Current state — 2026-12-13
 
+## Subway single-line recognition and bounded local failure samples
+
+The actual 2560×1440 compact Subway Ticketing Booth frame was fully localized,
+and the map label already existed in the shared dictionary. Block OCR erased
+the visible colon and read `Victoria Foad Subway Ticketing Booth`, so parsing
+had no separate region. Browser now retries sparse single-line segmentation
+for compact/text-only layouts when exact structured validation fails. It reads
+`Victoria Road : Subway Ticketing Booth` from those actual pixels; there is no
+new map-specific alias, invented separator or confidence reduction.
+
+Live: 37/37 observations returned Subway Ticketing Booth / MasterPaint. A
+separate 21-observation real-window run verified the manual diagnostic capture,
+download and deletion controls; its POST list was empty. These measurements
+are unchanged-map tests, not a new complete gameplay transition benchmark.
+The original Kerning regression manifest also pins this real Subway frame.
+
+Optional Browser failure capture defaults off. When enabled it waits for five
+seconds of consecutive actual failed recognition frames, deduplicates reasons,
+and rate limits automatic samples to one per minute. It does not react to a
+background pause with no new source frames. Exact source frame/map/name crops
+and the raw reading, geometry and rejection reason are kept in local IndexedDB.
+Retention is five samples / 20 MB and seven days, pruned on access or the active
+panel's cleanup. No screenshots are uploaded or downloaded automatically.
+The explicit JSON export embeds the lossless PNGs and metadata; users can also
+capture a good frame manually for comparison and delete all local samples.
+
+Tests cover bounded storage, persistence/export/delete, default-off collection,
+and opted-in automatic capture on an existing real negative frame through the
+production recognition Worker. Storage-only fixtures do not establish OCR
+accuracy. Capture/storage errors remain diagnostic errors and do not change
+confirmed map/voice state. The live reproduction and export are saved locally
+under `.local/browser-poc/subway-booth-diagnostics/`.
+
+## Browser expanded map text and complete identity cells — 2026-12-13
+
+The actual 2560×1440 expanded Kerning City failure was reproduced through
+`getDisplayMedia` and independently saved through native WGC. Localization was
+already correct (caption NCC 1.000); fixed 3× OCR enlargement returned
+`Herning City` at .73–.76, below the existing fuzzy-quality gate. The source ROI
+also extended into scenery. Browser now bounds the title using the native panel
+edge algorithm, normalizes OCR scaling to the source UI scale, and retries the
+original scale/native-grid reconstruction only if exact validation fails.
+Dictionary entries, .750 anchor threshold and temporal confirmation are unchanged.
+No per-map templates, names or spelling substitutions were added.
+
+Browser character geometry now locates the full identity cell using the matched
+HUD, orange level boxes, blue-gray fill and divider before HP. Job/name use
+separate rows of that cell, and name ink touching its capture edges is rejected
+as incomplete. On the real 1440p frame, name capture changed from
+`650,1408 216×26` to `640,1404 262×32`. A name-sized calibration override is no
+longer used by Browser Mode. Native-grid line segmentation/height normalization
+also recovers `ProudGay`; it must pass the existing .85 recognition quality,
+agree with the sparse OCR pass and all known bitmap glyphs. Account ownership
+and user confirmation rules remain separate from this display label.
+
+Measured live expanded Kerning City: 35/35 observations returned `Kerning City`
+and `MasterPaint`, with the website showing both current. First processing was
+471 ms; subsequent median 5.9 ms, P95 8.1 ms, maximum 9.5 ms. The second distinct
+observation arrived 270 ms after the first. These are one unchanged live-map
+sample, not a population-wide map-transition latency claim.
+
+The 14-frame existing corpus now yields exact maps and characters on all 13
+positive frames, with no accepted labels on its one negative frame, deterministic
+over three repeats. This includes 768p/1440p, expanded/compact/text-only, Roman
+suffixes, long map labels and the distinct `MasterPaint`/`ProudGay` HUDs. Separate
+Kerning browser/WGC regression frames also pass recognition and actual frontend
+confirmation. The stronger image tests require all positive labels, replacing
+the previous 11-map/3-character PoC floor. This is a finite regression corpus;
+arbitrary names, other UI themes/scales and every game map are not certified.
+
+Commands: `TEST_BROWSER_IMAGES=1 npx playwright test tests/e2e/browser-images.spec.ts`;
+`node scripts/inspect-browser-frame.mjs <frame.png> <local-output-dir>` exports
+exact source/preprocessed crops only when explicitly invoked. Original helper
+and standalone overlay SHA-256 hashes still match the pre-browser checkpoint.
+Full captures remain local/ignored; pinned paths and hashes are in
+`tests/fixtures/browser-detector/kerning-regression.json`.
+
 ## Background capture and voice feedback — 2026-12-13
 
 Browser capture now feeds `MediaStreamTrackProcessor.readable` into the existing

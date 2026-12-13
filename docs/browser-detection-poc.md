@@ -1,5 +1,14 @@
 # Browser detection proof of concept — 2026-12-13
 
+Latest follow-up: the real expanded Kerning City failure came from oversized
+OCR preprocessing, with correct anchoring. Browser now bounds complete title
+and HUD cells and uses source-scale/native-grid preprocessing. The existing
+real corpus now passes 13/13 positive maps and 13/13 positive character labels
+(plus one correctly rejected negative); the new live Kerning sample was 35/35.
+These finite regressions supersede the earlier corpus figures below, not the
+limitations for unseen UI scales or arbitrary names. See the first section of
+[`CURRENT_STATE.md`](CURRENT_STATE.md) for measurements and reproduction.
+
 The subsequent [actual game-window check](browser-live-window-check.md) found
 and fixed browser capture sizing/caption handling and a blank 1× WORLD template.
 It verified 1366×768 MasterPaint / Excavation Site II live. The browser

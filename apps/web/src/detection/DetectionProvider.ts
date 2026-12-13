@@ -7,4 +7,6 @@ export interface DetectionProvider {
   stop(): void | Promise<void>;
   setManual(map: string): void;
   rescanCharacter(): void;
+  setFailureCaptureEnabled?(enabled:boolean):void;
+  captureDiagnostic?():void;
 }
