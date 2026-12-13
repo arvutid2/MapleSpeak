@@ -9,10 +9,13 @@ const MAP_NAMES = ["1st Accompaniment <1st Stage>","1st Accompaniment <2nd Stage
 // Keep the Roman-numeral variants as separate exact entries: fuzzy matching
 // must never turn a real `II` transition into the neighboring `III` map.
 const VERIFIED_NATIVE_MAP_NAMES = ['Excavation Site I', 'Excavation Site II', 'Excavation Site III', 'Excavation Site <Camp>'] as const;
-// Event maps are not part of the original 423-label pack. Keep each one
+// Some Classic maps are not part of the original 423-label pack. Keep each
 // measured from a real MapleStory capture, rather than accepting arbitrary
 // event-looking OCR text.
-const VERIFIED_EVENT_MAP_NAMES = ['Happyville'] as const;
+const VERIFIED_CAPTURED_MAP_NAMES = [
+  'Happyville',
+  'Guild Headquarters <Harbor Registry Offices>',
+] as const;
 // Classic Free Market has numbered rooms beyond the original 423-label pack.
 // Keep these explicit rather than allowing arbitrary numeric suffixes, so an
 // OCR result such as `Free Market <17>` can be accepted while unrelated text
@@ -26,7 +29,7 @@ const ALL_MAP_NAMES = [
   ...MAP_NAMES,
   ...VERIFIED_FREE_MARKET_ROOMS,
   ...VERIFIED_NATIVE_MAP_NAMES,
-  ...VERIFIED_EVENT_MAP_NAMES,
+  ...VERIFIED_CAPTURED_MAP_NAMES,
 ] as const;
 
 function key(value: string) {

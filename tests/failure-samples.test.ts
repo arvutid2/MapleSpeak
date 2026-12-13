@@ -51,6 +51,17 @@ describe('bounded local failure samples', () => {
     expect(matchMapName('Happyville')).toMatchObject({ name: 'Happyville', similarity: 1 });
     expect(matchMapName('Hapmywille')).toMatchObject({ name: 'Happyville' });
   });
+  it('accepts the measured Guild Headquarters registry map from the saved real frame', () => {
+    expect(
+      matchMapName('Guild Headquarters <Harbor Registry Offices'),
+    ).toMatchObject({ name: 'Guild Headquarters <Harbor Registry Offices>', similarity: 1 });
+    expect(
+      literalStructuredMap('Victoria Road Guild Headquarters <Harbor Registry Offices'),
+    ).toEqual({
+      region: 'Victoria Road',
+      name: 'Guild Headquarters <Harbor Registry Offices',
+    });
+  });
   it('ignores brief transitions, saves persistent failures once and enforces cooldown', () => {
     const gate = new FailureCaptureGate();
     expect(gate.consider(reading(), 0)).toBe(false);
