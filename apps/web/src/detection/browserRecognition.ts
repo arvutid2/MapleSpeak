@@ -327,18 +327,25 @@ export function literalStructuredMap(raw: string): { region: string; name: strin
     const name = words.slice(split).join(' ');
     const match = matchMapName(name);
     // Keep a high-similarity fuzzy title as well as an exact title. This
-    // repairs one-character OCR errors in long names (for example North ->
-    // Moth) without allowing a short exact suffix to hide the real title.
-    if (region.length >= 2 && match.name && match.similarity >= 0.9)
+    // repairs small OCR errors in long names (for example `Up North` ->
+    // `Lip Marth`) without allowing a short exact suffix to hide the real
+    // title. Short names still require an exact dictionary match.
+    const longTitle = name.split(/\s+/).length >= 3;
+    if (
+      region.length >= 2 &&
+      match.name &&
+      (match.similarity === 1 || (longTitle && match.similarity >= 0.8))
+    )
       candidates.push({ region, name, similarity: match.similarity });
   }
-  // Prefer the longest strong title if a title family creates more than one
+  // Prefer the strongest full title if a title family creates more than one
   // valid suffix; the region is the remaining left-hand text. A short exact
-  // suffix such as `Kerning City` must not beat the full six-word title.
+  // suffix such as `Kerning City` must not beat the full six-word title, but a
+  // merely longer OCR tail must not win solely because it has more words.
   const best = candidates.sort(
     (a, b) =>
-      b.name.split(/\s+/).length - a.name.split(/\s+/).length ||
-      b.similarity - a.similarity,
+      b.similarity + b.name.split(/\s+/).length * 0.05 -
+        (a.similarity + a.name.split(/\s+/).length * 0.05),
   )[0];
   return best ? { region: best.region, name: best.name } : null;
 }

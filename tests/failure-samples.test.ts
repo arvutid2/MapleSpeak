@@ -41,6 +41,10 @@ describe('bounded local failure samples', () => {
       region: 'Victoria Road',
       name: 'Construction Site Moth of Kerning City',
     });
+    expect(literalStructuredMap('Victoria Road The Field Lip Marth of Ellinia')).toEqual({
+      region: 'Victoria Road',
+      name: 'The Field Lip Marth of Ellinia',
+    });
     expect(literalStructuredMap('ordinary scenery text')).toBeNull();
   });
   it('accepts the measured Happyville event map from the saved real frame', () => {
