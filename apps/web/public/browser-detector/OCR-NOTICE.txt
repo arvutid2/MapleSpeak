@@ -1,0 +1,1 @@
+Tesseract.js / Tesseract WASM / English traineddata: Apache-2.0. mpl-ocr reusable algorithms: MIT; NATIVE-LICENSE.txt included. Calibration templates and GDI font atlases are developer-generated local proof-of-concept assets.

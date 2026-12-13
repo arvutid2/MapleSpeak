@@ -1,0 +1,229 @@
+{
+  "note": "Existing real native captures, referenced without duplicating game assets. SHA-256 pins each exact lossless frame; missing assets must fail the optional image benchmark. Directory names are not ground truth. Login negative is not a hidden-in-game positive. Heldout frames were selected after the recognition implementation was frozen.",
+  "fixtures": [
+    {
+      "id": "reference-1440-expanded",
+      "split": "development",
+      "path": "external/mpl-ocr/fixtures/local/calibrate/screen.png",
+      "sha256": "48a2c9fec7ba3890e9d1ea60c461600e428dde6a5560a052b012fedccaeace76",
+      "size": [
+        2560,
+        1440
+      ],
+      "expected": {
+        "map": "Excavation Site III",
+        "region": "Victoria Road",
+        "character": "MasterPaint",
+        "layout": "expanded"
+      }
+    },
+    {
+      "id": "windowed-768",
+      "split": "development",
+      "path": "external/mpl-ocr/fixtures/local/live-1366-20261211-windowed-current/0001_full.png",
+      "sha256": "579af6bfab40183cb58f50930866689f9194eb411204c2449dac9aeda9ceb7d3",
+      "size": [
+        1366,
+        768
+      ],
+      "expected": {
+        "map": "Sleepywood",
+        "region": "Dungeon",
+        "character": "MasterPaint",
+        "layout": "expanded"
+      }
+    },
+    {
+      "id": "windowed-768-henesys",
+      "split": "development",
+      "path": "external/mpl-ocr/fixtures/local/live-1366-20261211-ellinia-2/0001_full.png",
+      "sha256": "2bba963790ce0fc8124915c43a5def375cddebd6670e19d0dba6d87c12a33543",
+      "size": [
+        1366,
+        768
+      ],
+      "expected": {
+        "map": "Henesys",
+        "region": "Victoria Road",
+        "character": "MasterPaint",
+        "layout": "expanded"
+      }
+    },
+    {
+      "id": "1440-compact-long-title",
+      "split": "development",
+      "path": "external/mpl-ocr/fixtures/local/compact-20261211/0001_full.png",
+      "sha256": "795428a26f009329f43d5c6171b609fe50d4f3a27598ee146851b1c2083e995b",
+      "size": [
+        2560,
+        1440
+      ],
+      "expected": {
+        "map": "Thicket Around the Beach I",
+        "region": "Victoria Road",
+        "character": "MasterPaint",
+        "layout": "compact"
+      }
+    },
+    {
+      "id": "1440-compact-shop",
+      "split": "development",
+      "path": "external/mpl-ocr/fixtures/local/compact-failing-20261211/0001_full.png",
+      "sha256": "7a760d8dafe49c7f2af932e2b8e36fea82dac1b6ee490fe7260fe020462080e1",
+      "size": [
+        2560,
+        1440
+      ],
+      "expected": {
+        "map": "Perion Department Store",
+        "region": "Victoria Road",
+        "character": "MasterPaint",
+        "layout": "compact"
+      }
+    },
+    {
+      "id": "768-text-only-shop",
+      "split": "development",
+      "path": "external/mpl-ocr/fixtures/local/text-only-1366-perion-department-store-20261211/0001_full.png",
+      "sha256": "4465c4022bb188ca8d0616b219e408297e68370bd224dd887e1abf8157901a55",
+      "size": [
+        1366,
+        768
+      ],
+      "expected": {
+        "map": null,
+        "region": "",
+        "character": null,
+        "layout": "hidden"
+      }
+    },
+    {
+      "id": "768-text-only",
+      "split": "development",
+      "path": "external/mpl-ocr/fixtures/local/live-text-only-20261212/0001_full.png",
+      "sha256": "b7903860c8e4a8ce2df2f413bd8cff305a31a8722f17171d2e9cacc52a6ecb17",
+      "size": [
+        1366,
+        768
+      ],
+      "expected": {
+        "map": "Excavation Site III",
+        "region": "Victoria Road",
+        "character": "MasterPaint",
+        "layout": "text_only"
+      }
+    },
+    {
+      "id": "1440-free-market",
+      "split": "development",
+      "path": "external/mpl-ocr/fixtures/local/live-free-market-20261212/0001_full.png",
+      "sha256": "40ef5fc8055ef6c85530332d6607fffa1f51b01149f32b73499e95821889a526",
+      "size": [
+        2560,
+        1440
+      ],
+      "expected": {
+        "map": "Free Market <7>",
+        "region": "Hidden Street",
+        "character": "MasterPaint",
+        "layout": "compact"
+      }
+    },
+    {
+      "id": "1440-subway",
+      "split": "development",
+      "path": "external/mpl-ocr/fixtures/local/live-kerning-subway-20261212-b/0001_full.png",
+      "sha256": "c6285cb4799a71f046cc71798cae249e3eac94cec3362d9a3153f4834cc57ea4",
+      "size": [
+        2560,
+        1440
+      ],
+      "expected": {
+        "map": "Line 1 <Area 3>",
+        "region": "Kerning City Subway",
+        "character": "MasterPaint",
+        "layout": "expanded"
+      }
+    },
+    {
+      "id": "1440-proudgay",
+      "split": "development",
+      "path": "external/mpl-ocr/fixtures/local/proudgay-20261212/0001_full.png",
+      "sha256": "2d265489e206822bd0ede07654ad4b1de5e3838acd610a6ed3c1770663c49506",
+      "size": [
+        2560,
+        1440
+      ],
+      "expected": {
+        "map": "Sleepywood",
+        "region": "Dungeon",
+        "character": "ProudGay",
+        "layout": "compact"
+      }
+    },
+    {
+      "id": "1440-expanded-free-market",
+      "split": "development",
+      "path": "external/mpl-ocr/external/mpl-ocr/fixtures/local/live-character-failure-20261212/0001_full.png",
+      "sha256": "d63350beed6b3c6e7092b7c3af7834c66ce96eabde7af56c21220303beab3f33",
+      "size": [
+        2560,
+        1440
+      ],
+      "expected": {
+        "map": "Free Market <7>",
+        "region": "Hidden Street",
+        "character": "MasterPaint",
+        "layout": "expanded"
+      }
+    },
+    {
+      "id": "heldout-perion-street-corner",
+      "split": "heldout",
+      "path": "external/mpl-ocr/fixtures/local/live-2560-20261211-current2/0001_full.png",
+      "sha256": "69e2fc4d1c37ff02b62bd2d9eac61226b5ef37c3415fe360fdc3b53fe8cb9183",
+      "size": [
+        2560,
+        1440
+      ],
+      "expected": {
+        "map": "Perion Street Corner",
+        "region": "Victoria Road",
+        "character": "MasterPaint",
+        "layout": "expanded"
+      }
+    },
+    {
+      "id": "heldout-shop",
+      "split": "heldout",
+      "path": "external/mpl-ocr/fixtures/local/diagnostic-expanded-20261211b/0001_full.png",
+      "sha256": "36f537e396bf6e5f5205c0a1ed3bc7f098d061673e2226ed19d06f0a0cf20db6",
+      "size": [
+        2560,
+        1440
+      ],
+      "expected": {
+        "map": "Perion Department Store",
+        "region": "Victoria Road",
+        "character": "MasterPaint",
+        "layout": "compact"
+      }
+    },
+    {
+      "id": "heldout-primeval-forest",
+      "split": "heldout",
+      "path": "external/mpl-ocr/fixtures/local/compact-relocation-20261211/0004_full.png",
+      "sha256": "4e4449302455d9f0c4e2e250aa6cac1bf21b46eb574e8d647242ed5345e3ce3d",
+      "size": [
+        2560,
+        1440
+      ],
+      "expected": {
+        "map": "Primeval Forest I",
+        "region": "Shallow Passage",
+        "character": "MasterPaint",
+        "layout": "expanded"
+      }
+    }
+  ]
+}

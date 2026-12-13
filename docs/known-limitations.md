@@ -1,5 +1,80 @@
 # Known limitations
 
+## Background capture
+
+Chrome-family browsers with `MediaStreamTrackProcessor` use the capture stream
+directly in the recognition Worker. A real hidden-tab test ran 20 seconds with
+the actual MapleStory window and local LiveKit, preserving map/name readings
+and the Map Voice connection. This is not a long sleep/discard or exclusive
+fullscreen test. No production Google sign-in was performed; RTC tests used the
+test-only authentication fixture and a real local media server.
+
+Browsers without this API retain the video-element fallback. Its rVFC callbacks
+can pause when hidden. The app preserves only the previous confirmed map/room
+during this explicit capture pause; it cannot detect transitions until new
+frames arrive. Fresh invalid OCR and ended sharing remain different states.
+This safeguard does not convert an old reading into a new confirmed location.
+
+## Website/overlay map synchronization
+
+Maple Voice now launches the native window as an app-state display: it has no
+independent map confirmation, native-helper subscription or status poll in this
+mode. Keep the website open for updates and voice commands. The original
+standalone native executable is preserved separately. The app overlay is built
+to `.local/app-overlay` and must be included as that presentation artifact when
+packaging; rebuilding the original helper alone does not update it.
+
+The 2026-12-13 real-game check verified a stable compact 2560×1440 map, identical
+website/overlay state and a Browser→Native provider switch. It measured 1.63–1.90 s
+for initial Browser startup and about 250 ms from the first valid reading to display.
+No live foreground A→B→A or sustained P95 was measured in this synchronization
+change. Browser capture still has to be selected after a page refresh.
+
+## Browser proof of concept
+
+The [actual game-window follow-up](browser-live-window-check.md) now verifies
+1366×768 name/map recognition on a real unchanged map: 40/40 retained browser
+observations were Excavation Site II / MasterPaint. Capture resizing, caption
+offset and the exported 1× WORLD calibration were repaired in Browser Mode.
+High-resolution browser character OCR now uses a guarded dual-engine pass: a
+weak Tesseract single-line result is accepted only when all known glyphs from
+the Maple bitmap matcher agree. The real 2560×1440 check returned MasterPaint;
+incorrect text is still rejected. Native recognition/calibration is unchanged.
+The earlier "no live game" statement below applies to the initial benchmark.
+
+Browser Mode is optional and experimental; Native remains the default and its
+recognizer/overlay/calibration are preserved. See the measured
+[`browser report`](browser-detection-poc.md). Native Windows OCR cannot execute
+inside browser WASM. The reused bitmap matcher plus guarded Tesseract path now
+covers the saved 768p and 1440p MasterPaint captures. Browser accepted 11/13 exact maps on saved real frames; two misses
+remain unavailable. Replayed Screen Capture also corrupts Sleepywood on one
+768p fixture despite correct original-file recognition. Extra browser/display
+scaling (e.g. 2732×1536) is not reliably supported by the two exported profiles.
+
+Fully-confirmed replay transitions took 2.36 and 3.34 seconds, so fast cached
+ROI timings must not be presented as end-to-end performance. Resource numbers
+are short whole-Chromium benchmark/replay samples, not steady-gameplay estimates.
+Map transitions, minimap relocation, background capture, exclusive
+fullscreen/PiP, sustained latency and false room switches remain unverified.
+A login-menu negative is not proof of hidden-minimap recovery.
+Browser promotion to public default is blocked until these tests pass.
+
+While Browser capture remains connected, a short character-OCR miss no longer
+overwrites the server's last associated identity immediately. The UI labels that
+state as an unverified fresh name and keeps the previous association visible;
+actual capture disconnects still report unavailable. Exact dictionary map
+readings confirm after two distinct frames, while fuzzy readings keep the
+conservative three-frame gate. High-resolution character fallback OCR is capped
+at one attempt per 750 ms to keep map processing responsive.
+
+Browser mode now prefers the same native overlay window as Native mode through
+the existing loopback bridge; it does not start a second OCR/capture session.
+Document Picture-in-Picture remains the zero-install fallback when the native
+companion is unavailable, and other browsers may not expose that API. Browser
+capture still needs an explicit user gesture and surface selection after
+restart. Existing first Map Voice joining remains explicit and all permissions
+continue to use authenticated account IDs.
+
 ## Four-mode voice acceptance
 
 See [`voice-mvp-results.md`](voice-mvp-results.md) for implemented session rules,

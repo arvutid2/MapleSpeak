@@ -9,6 +9,10 @@
     "packages/*"
   ],
   "scripts": {
+    "dev:browser": "concurrently -k -n api,web \"node scripts/dev-api.mjs\" \"node scripts/dev-web.mjs\"",
+    "build:browser-detector": "node scripts/build-browser-detector.mjs",
+    "build:overlay": "powershell.exe -NoProfile -File scripts/build-app-overlay.ps1",
+    "benchmark:browser-detector": "node scripts/benchmark-browser-detector.mjs",
     "dev": "npm run sync:map-dictionary && concurrently -k -n api,web,ocr,overlay \"node scripts/dev-api.mjs\" \"node scripts/dev-web.mjs\" \"node scripts/dev-native-ocr.mjs\" \"node scripts/run-native-overlay.mjs\"",
     "dev:all": "npm run sync:map-dictionary && concurrently -k -n api,web,ocr,overlay \"node scripts/dev-api.mjs\" \"node scripts/dev-web.mjs\" \"node scripts/dev-native-ocr.mjs\" \"node scripts/run-native-overlay.mjs\"",
     "sync:map-dictionary": "node scripts/sync-map-dictionary.mjs",

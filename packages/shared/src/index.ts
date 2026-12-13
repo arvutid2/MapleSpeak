@@ -93,6 +93,9 @@ export interface PublicConfig {
   supabaseKey: string;
 }
 export interface MapLocation {
+  detectionProvider?: 'native' | 'browser';
+  captureConnection?: 'connecting' | 'connected' | 'disconnected';
+  capturePaused?: boolean;
   mapName: string | null;
   characterName: string | null;
   characterSource?: 'ocr' | 'manual' | null;
@@ -165,7 +168,8 @@ export type CharacterObservation = z.infer<typeof characterObservationSchema>;
 export const temporaryAccountName = (id: string) => `Player ${id.slice(0, 8).toUpperCase()}`;
 export function activeVoiceCharacter(location: MapLocation): { name: string; source: 'ocr' } | null {
   if (location.characterState !== 'current' || !location.characterName) return null;
-  if (location.characterSource === 'manual' || location.nativeConnection !== 'connected') return null;
+  if (location.characterSource === 'manual') return null;
+  if (location.detectionProvider === 'browser' ? location.captureConnection !== 'connected' : location.nativeConnection !== 'connected') return null;
   const parsed = characterNameSchema.safeParse(location.characterName);
   return parsed.success ? { name: parsed.data, source: 'ocr' } : null;
 }

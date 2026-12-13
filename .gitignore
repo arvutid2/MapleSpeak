@@ -15,3 +15,4 @@ artifacts/
 supabase/.temp/
 external/cargo/
 external/rustup/
+packages/browser-detector/rust/target/

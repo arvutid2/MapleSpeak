@@ -1,4 +1,113 @@
-# Current state — 2026-12-12
+# Current state — 2026-12-13
+
+## Background capture and voice feedback — 2026-12-13
+
+Browser capture now feeds `MediaStreamTrackProcessor.readable` into the existing
+recognition Worker. Frame processing no longer depends on the website video
+compositor/rVFC. The worker keeps one reusable canvas, processes one frame at a
+time and drops excess frames; no additional OCR engine or image logging is added.
+A no-new-frame pause is explicitly stale (`capturePaused`), keeping the previous
+display and existing room without accepting a new location. Ended capture and
+fresh invalid OCR still follow the ordinary disconnect/validation paths.
+
+The actual 2560×1440 MapleStory window was captured while the website tab was
+truly hidden for 20 seconds, using raw CDP without Playwright focus emulation.
+Readings advanced 2→104, consistently `Excavation Site II` / `MasterPaint`.
+The same real-window check with fixture authentication and actual local LiveKit
+advanced 10→112; Map Voice remained Connected at every five-second sample.
+The controlled rVFC fallback check stalled at frame 3 while hidden, reproducing
+the scheduling problem, but its explicit pause state retained the previous map.
+See `.local/background-capture/after.json`, `voice.json`, `fallback.json` and
+`scripts/verify-background-capture.mjs`. Earlier focus-emulated samples whose
+visibility stayed visible are not counted as background verification.
+
+Both overlays receive the shared voice-controller transition immediately.
+The native Join voice button is beside the character name, shows Joining… and
+prevents duplicate joins until the shared result arrives. Native/web button
+presses depress by 1px. Mic/sound controls show red Muted or green Unmuted with
+matching crossed/uncrossed icons. Success notices dismiss after four seconds;
+actionable errors remain. The Map view no longer lists visited map rooms as
+saved private rooms; Party/Guild membership and storage are unchanged.
+
+The new browser UI test verifies notice timeout, absence of map-room history,
+joining bridge state and actual RTC mic/deafen toggles. The existing real local
+LiveKit four-mode test and real capture replay A→B→A passed. Running the latter
+and four-mode tests back-to-back initially hit an old fixture account's voice
+lease during cleanup; the isolated fresh-server rerun passed. Native visual
+states under `.local/overlay-controls` are explicitly illustrative render tests,
+not extra signed-in participants. Full exclusive-fullscreen, OS sleep/discard
+and other browser engines remain outside this check.
+
+## One map state for the website and overlay — 2026-12-13
+
+The website's map card, Document PiP and native app overlay now render one
+`useMapPresentation` result. Their separate retained-name/grace implementations
+and the 80 ms bridge overwrite loop were removed. The app overlay applies complete
+website snapshots (including null map/name and region), acknowledges the applied
+state, and opens no native OCR socket or status poll when launched by Maple Voice.
+It therefore cannot display a native map while the selected Browser provider is
+still confirming another result. One bridge socket survives map/provider changes.
+
+The demonstrated Browser delay was a second pixel-hash settling gate: actual live
+compact captures returned the correct dictionary-exact `Excavation Site II` with
+confidence .60, but changing hashes repeatedly reset confirmation. Browser state
+now confirms the validated structured label over two distinct capture frames;
+fuzzy output still requires three observations and the recognition validator is
+unchanged. Hashes still control recognition caching. Voice routing continues to
+consume evidence state, not the presentation grace.
+
+Real 2560×1440 MapleStory capture → production Browser Worker → visible website
+→ actual native overlay bridge passed. First website map took 1631–1897 ms from Start
+(includes capture and worker startup); first valid reading to confirmation was
+about 250 ms, and the overlay applied it 2–3 ms after the website DOM update. Seventeen
+live observations kept `Excavation Site II / Victoria Road` and `MasterPaint`;
+no detecting flashes followed confirmation. Switching the same page to Native
+displayed the current live map in 65–80 ms. Explicit evidence and the repeatable
+check are `.local/overlay-sync/result.json` and `scripts/verify-overlay-sync.mjs`.
+These are unchanged-map measurements, not live A→B→A transition percentiles.
+
+The updated presentation executable is built separately into
+`.local/app-overlay/release/mapleocr-overlay.exe` (`npm run build:overlay`).
+The launcher uses that artifact and restores/replaces old presentation processes.
+Original checkpointed `external/mpl-ocr/target/release` helper/overlay binaries,
+native capture/recognizer source and calibration remain intact. Running the
+original executable still permits independent standalone evaluation. The new
+overlay source also retains standalone mode when launched directly without
+`MAPLE_VOICE_OVERLAY_APP_STATE=1`.
+
+## Browser detection addition: experimental, Native preserved
+
+**Live follow-up, 2026-12-13:** the game is now available. The actual 1366×768
+window passed a ten-second Browser capture check: Excavation Site II and
+MasterPaint were accepted in all 40 retained observations. Chrome source sizing,
+OS-caption origin handling and a blank exported 1× WORLD template were corrected
+only in Browser Mode. Native live readings still return the same map/name.
+At 2560×1440 the browser receives native-size pixels and the name crop is
+complete. A guarded PSM-13 pass now agrees with the bitmap matcher and confirms
+MasterPaint; weak standalone text such as `mMasterFaint` remains rejected.
+See [`browser-live-window-check.md`](browser-live-window-check.md) for exact
+geometry, evidence and remaining limits. 95 unit/API tests, original image
+regression, two new real-window fixtures and build pass. Earlier measurements
+below describe the initial evaluation, before the game was started.
+
+See [`browser-detection-poc.md`](browser-detection-poc.md) for the architecture,
+checkpoint identities, native algorithm reuse, exact fixture comparisons and
+verification boundaries. Native remains the default. Browser is an explicit
+separate provider with local Screen Capture + native-derived WASM geometry,
+bitmap OCR and Tesseract WASM fallback. It shares existing auth, identity, voice
+and social systems; stopping Browser capture does not end Party Voice.
+
+On 13 visible real saved frames Browser localized 13/13, accepted the exact map
+11/13 and character 3/13; Native identical-image CLI accepted exact map 12/13 and
+character 13/13. No incorrect Browser labels were accepted in this small corpus.
+The live Screen Capture replay → account association → real local LiveKit test
+passed, including A/B/A room changes. The latest real 2560×1440 live check
+received 39 readings in 8 seconds; first complete result was 452 ms and included
+MasterPaint. Browser remains experimental and is not public-default ready.
+
+`npm run dev:browser` starts only API/web; choose Browser Detection explicitly
+under Detection settings. `npm run dev` and Native's helper/overlay remain
+available. No runtime image logging or frame upload was added.
 
 ## Scope and phase
 

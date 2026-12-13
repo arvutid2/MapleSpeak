@@ -1,0 +1,1685 @@
+{
+  "testedAt": "2026-12-12T22:08:29.173Z",
+  "nativeCheckpoint": "0c7c80a",
+  "applicationCheckpoint": "61e4c34",
+  "boundary": "Offline recognition on real saved frames; no live gameplay or Google OAuth claim. Native timing excludes localization and delivery. Three heldout frames are a small challenge set, not statistical accuracy certification.",
+  "development": {
+    "frames": 11,
+    "visible": 10,
+    "negativeFrames": 1,
+    "browserLocalizationCorrect": 10,
+    "browserMapsExact": 9,
+    "browserMapsMissed": 1,
+    "browserMapsIncorrectAccepted": 0,
+    "browserCharactersExact": 3,
+    "browserCharactersIncorrectAccepted": 0,
+    "nativeMapsExactAfterExistingValidation": 9,
+    "nativeCharactersExact": 10,
+    "deterministicRepeatedFrames": 11,
+    "browserFirstMs": {
+      "median": 264.29999999701977,
+      "p95": 1761.2000000029802,
+      "max": 1761.2000000029802
+    },
+    "browserWarmMs": {
+      "median": 3.9000000059604645,
+      "p95": 4.799999997019768
+    }
+  },
+  "heldout": {
+    "frames": 3,
+    "visible": 3,
+    "negativeFrames": 0,
+    "browserLocalizationCorrect": 3,
+    "browserMapsExact": 2,
+    "browserMapsMissed": 1,
+    "browserMapsIncorrectAccepted": 0,
+    "browserCharactersExact": 0,
+    "browserCharactersIncorrectAccepted": 0,
+    "nativeMapsExactAfterExistingValidation": 3,
+    "nativeCharactersExact": 3,
+    "deterministicRepeatedFrames": 3,
+    "browserFirstMs": {
+      "median": 301.3999999985099,
+      "p95": 333.80000000447035,
+      "max": 333.80000000447035
+    },
+    "browserWarmMs": {
+      "median": 4.4000000059604645,
+      "p95": 4.899999998509884
+    }
+  },
+  "combined": {
+    "frames": 14,
+    "visible": 13,
+    "negativeFrames": 1,
+    "browserLocalizationCorrect": 13,
+    "browserMapsExact": 11,
+    "browserMapsMissed": 2,
+    "browserMapsIncorrectAccepted": 0,
+    "browserCharactersExact": 3,
+    "browserCharactersIncorrectAccepted": 0,
+    "nativeMapsExactAfterExistingValidation": 12,
+    "nativeCharactersExact": 13,
+    "deterministicRepeatedFrames": 14,
+    "browserFirstMs": {
+      "median": 277.19999999552965,
+      "p95": 1761.2000000029802,
+      "max": 1761.2000000029802
+    },
+    "browserWarmMs": {
+      "median": 4.100000001490116,
+      "p95": 4.799999997019768
+    }
+  },
+  "processMetrics": {
+    "metrics": {
+      "metrics": [
+        {
+          "name": "Timestamp",
+          "value": 54864.299437
+        },
+        {
+          "name": "AudioHandlers",
+          "value": 0
+        },
+        {
+          "name": "AudioWorkletProcessors",
+          "value": 0
+        },
+        {
+          "name": "Documents",
+          "value": 1
+        },
+        {
+          "name": "Frames",
+          "value": 1
+        },
+        {
+          "name": "JSEventListeners",
+          "value": 220
+        },
+        {
+          "name": "LayoutObjects",
+          "value": 348
+        },
+        {
+          "name": "MediaKeySessions",
+          "value": 0
+        },
+        {
+          "name": "MediaKeys",
+          "value": 0
+        },
+        {
+          "name": "Nodes",
+          "value": 794
+        },
+        {
+          "name": "Resources",
+          "value": 30
+        },
+        {
+          "name": "ContextLifecycleStateObservers",
+          "value": 11
+        },
+        {
+          "name": "V8PerContextDatas",
+          "value": 2
+        },
+        {
+          "name": "WorkerGlobalScopes",
+          "value": 0
+        },
+        {
+          "name": "UACSSResources",
+          "value": 0
+        },
+        {
+          "name": "RTCPeerConnections",
+          "value": 0
+        },
+        {
+          "name": "ResourceFetchers",
+          "value": 1
+        },
+        {
+          "name": "AdSubframes",
+          "value": 0
+        },
+        {
+          "name": "DetachedScriptStates",
+          "value": 0
+        },
+        {
+          "name": "ArrayBufferContents",
+          "value": 50
+        },
+        {
+          "name": "LayoutCount",
+          "value": 1
+        },
+        {
+          "name": "RecalcStyleCount",
+          "value": 1
+        },
+        {
+          "name": "LayoutDuration",
+          "value": 0.000182
+        },
+        {
+          "name": "RecalcStyleDuration",
+          "value": 0.000312
+        },
+        {
+          "name": "DevToolsCommandDuration",
+          "value": 0.003159
+        },
+        {
+          "name": "ScriptDuration",
+          "value": 0.011088
+        },
+        {
+          "name": "V8CompileDuration",
+          "value": 0
+        },
+        {
+          "name": "TaskDuration",
+          "value": 4.080637
+        },
+        {
+          "name": "TaskOtherDuration",
+          "value": 4.065896
+        },
+        {
+          "name": "ThreadTime",
+          "value": 4.068868
+        },
+        {
+          "name": "ProcessTime",
+          "value": 7.088085
+        },
+        {
+          "name": "JSHeapUsedSize",
+          "value": 31758660
+        },
+        {
+          "name": "JSHeapTotalSize",
+          "value": 38686720
+        },
+        {
+          "name": "FirstMeaningfulPaint",
+          "value": 54855.388174
+        },
+        {
+          "name": "DomContentLoaded",
+          "value": 54855.312666
+        },
+        {
+          "name": "NavigationStart",
+          "value": 54855.17711
+        }
+      ]
+    },
+    "cpuSeconds": 7.656395,
+    "wallSeconds": 9.1246821,
+    "oneCoreEquivalentPercent": 83.90862186859091,
+    "scope": "Whole isolated Chromium process tree during fixture benchmark, including browser fixture image decoding, Worker startup and time waiting for native CLI comparison. Not an idle-gameplay CPU measurement."
+  },
+  "rows": [
+    {
+      "id": "reference-1440-expanded",
+      "split": "development",
+      "path": "external/mpl-ocr/fixtures/local/calibrate/screen.png",
+      "sha256": "48a2c9fec7ba3890e9d1ea60c461600e428dde6a5560a052b012fedccaeace76",
+      "size": [
+        2560,
+        1440
+      ],
+      "expected": {
+        "map": "Excavation Site III",
+        "region": "Victoria Road",
+        "character": "MasterPaint",
+        "layout": "expanded"
+      },
+      "browser": {
+        "localized": true,
+        "layout": "expanded",
+        "map": "Excavation Site III",
+        "region": "Victoria Road",
+        "character": null,
+        "rawMap": "Victoria Road\nExcavation Site lll",
+        "rawCharacter": "mMasterFaint",
+        "mapReason": "exact dictionary match",
+        "characterReason": "HUD localization, complete name or recognition quality not verified.",
+        "mapRoi": {
+          "h": 60,
+          "w": 750,
+          "x": 90,
+          "y": 51
+        },
+        "characterRoi": {
+          "h": 26,
+          "w": 216,
+          "x": 650,
+          "y": 1408
+        },
+        "anchors": {
+          "minimap_caption": {
+            "rect": {
+              "h": 21,
+              "w": 86,
+              "x": 11,
+              "y": 13
+            },
+            "score": 0.9999999403953552,
+            "source": "matched"
+          },
+          "minimap_world": {
+            "rect": {
+              "h": 28,
+              "w": 75,
+              "x": 566,
+              "y": 6
+            },
+            "score": null,
+            "source": "default"
+          },
+          "minimap_world_gray": {
+            "rect": {
+              "h": 28,
+              "w": 75,
+              "x": 566,
+              "y": 6
+            },
+            "score": null,
+            "source": "default"
+          },
+          "status_lv": {
+            "rect": {
+              "h": 36,
+              "w": 50,
+              "x": 548,
+              "y": 1390
+            },
+            "score": 1,
+            "source": "matched"
+          }
+        },
+        "firstMs": 300.80000000447035,
+        "ocrMs": 184,
+        "warmMs": [
+          4.399999998509884,
+          4,
+          4.199999995529652,
+          3.9000000059604645,
+          4
+        ],
+        "memoryBytes": 125108224,
+        "deterministicRepeats": true
+      },
+      "native": {
+        "rawMap": {
+          "name": "Excavation Site III",
+          "region": "Victoria Road",
+          "type": "map"
+        },
+        "acceptedMap": "Excavation Site III",
+        "validation": "map dictionary accepted Excavation Site III: exact dictionary match; native confidence 0.50 is unchecked metadata",
+        "character": "MasterPaint",
+        "roiOcrMs": 10.492500305175781,
+        "note": "Official recognize CLI on the identical frame. ROI OCR only; not live capture/localization/stabilization latency."
+      }
+    },
+    {
+      "id": "windowed-768",
+      "split": "development",
+      "path": "external/mpl-ocr/fixtures/local/live-1366-20261211-windowed-current/0001_full.png",
+      "sha256": "579af6bfab40183cb58f50930866689f9194eb411204c2449dac9aeda9ceb7d3",
+      "size": [
+        1366,
+        768
+      ],
+      "expected": {
+        "map": "Sleepywood",
+        "region": "Dungeon",
+        "character": "MasterPaint",
+        "layout": "expanded"
+      },
+      "browser": {
+        "localized": true,
+        "layout": "expanded",
+        "map": "Sleepywood",
+        "region": "Dungeon",
+        "character": "MasterPaint",
+        "rawMap": "Dungeon\nSleepywood",
+        "rawCharacter": "MasterPaint",
+        "mapReason": "exact dictionary match",
+        "characterReason": "Verified bottom-HUD geometry and character syntax.",
+        "mapRoi": {
+          "h": 32,
+          "w": 400,
+          "x": 48,
+          "y": 27
+        },
+        "characterRoi": {
+          "h": 14,
+          "w": 101,
+          "x": 362,
+          "y": 751
+        },
+        "anchors": {
+          "minimap_caption": {
+            "rect": {
+              "h": 11,
+              "w": 46,
+              "x": 6,
+              "y": 7
+            },
+            "score": 1,
+            "source": "matched"
+          },
+          "minimap_world": {
+            "rect": {
+              "h": 15,
+              "w": 40,
+              "x": 302,
+              "y": 3
+            },
+            "score": null,
+            "source": "default"
+          },
+          "minimap_world_gray": {
+            "rect": {
+              "h": 15,
+              "w": 40,
+              "x": 302,
+              "y": 3
+            },
+            "score": null,
+            "source": "default"
+          },
+          "status_lv": {
+            "rect": {
+              "h": 19,
+              "w": 27,
+              "x": 293,
+              "y": 741
+            },
+            "score": 0.9999998807907104,
+            "source": "matched"
+          }
+        },
+        "firstMs": 135.79999999701977,
+        "ocrMs": 108,
+        "warmMs": [
+          1.3999999985098839,
+          1.4000000059604645,
+          1.1999999955296516,
+          1.2000000029802322,
+          1.1000000014901161
+        ],
+        "memoryBytes": 37027840,
+        "deterministicRepeats": true
+      },
+      "native": {
+        "rawMap": {
+          "name": "Sleepywood",
+          "region": "Dungeon",
+          "type": "map"
+        },
+        "acceptedMap": "Sleepywood",
+        "validation": "map dictionary accepted Sleepywood: exact dictionary match; native confidence 0.50 is unchecked metadata",
+        "character": "MasterPaint",
+        "roiOcrMs": 11.889899581670761,
+        "note": "Official recognize CLI on the identical frame. ROI OCR only; not live capture/localization/stabilization latency."
+      }
+    },
+    {
+      "id": "windowed-768-henesys",
+      "split": "development",
+      "path": "external/mpl-ocr/fixtures/local/live-1366-20261211-ellinia-2/0001_full.png",
+      "sha256": "2bba963790ce0fc8124915c43a5def375cddebd6670e19d0dba6d87c12a33543",
+      "size": [
+        1366,
+        768
+      ],
+      "expected": {
+        "map": "Henesys",
+        "region": "Victoria Road",
+        "character": "MasterPaint",
+        "layout": "expanded"
+      },
+      "browser": {
+        "localized": true,
+        "layout": "expanded",
+        "map": "Henesys",
+        "region": "Victoria Road",
+        "character": "MasterPaint",
+        "rawMap": "Victoria Road\nHenesys",
+        "rawCharacter": "MasterPaint",
+        "mapReason": "exact dictionary match",
+        "characterReason": "Verified bottom-HUD geometry and character syntax.",
+        "mapRoi": {
+          "h": 32,
+          "w": 400,
+          "x": 48,
+          "y": 50
+        },
+        "characterRoi": {
+          "h": 14,
+          "w": 101,
+          "x": 362,
+          "y": 751
+        },
+        "anchors": {
+          "minimap_caption": {
+            "rect": {
+              "h": 11,
+              "w": 46,
+              "x": 6,
+              "y": 30
+            },
+            "score": 1,
+            "source": "matched"
+          },
+          "minimap_world": {
+            "rect": {
+              "h": 15,
+              "w": 40,
+              "x": 302,
+              "y": 3
+            },
+            "score": null,
+            "source": "default"
+          },
+          "minimap_world_gray": {
+            "rect": {
+              "h": 15,
+              "w": 40,
+              "x": 302,
+              "y": 3
+            },
+            "score": null,
+            "source": "default"
+          },
+          "status_lv": {
+            "rect": {
+              "h": 19,
+              "w": 27,
+              "x": 293,
+              "y": 741
+            },
+            "score": 0.9999998807907104,
+            "source": "matched"
+          }
+        },
+        "firstMs": 138.89999999850988,
+        "ocrMs": 111.39999999850988,
+        "warmMs": [
+          1.3999999985098839,
+          1.3000000044703484,
+          1.2999999970197678,
+          1.2000000029802322,
+          1.0999999940395355
+        ],
+        "memoryBytes": 37027840,
+        "deterministicRepeats": true
+      },
+      "native": {
+        "rawMap": {
+          "name": "Henesys",
+          "region": "Victoria Road",
+          "type": "map"
+        },
+        "acceptedMap": "Henesys",
+        "validation": "map dictionary accepted Henesys: exact dictionary match; native confidence 0.50 is unchecked metadata",
+        "character": "MasterPaint",
+        "roiOcrMs": 14.97739988565445,
+        "note": "Official recognize CLI on the identical frame. ROI OCR only; not live capture/localization/stabilization latency."
+      }
+    },
+    {
+      "id": "1440-compact-long-title",
+      "split": "development",
+      "path": "external/mpl-ocr/fixtures/local/compact-20261211/0001_full.png",
+      "sha256": "795428a26f009329f43d5c6171b609fe50d4f3a27598ee146851b1c2083e995b",
+      "size": [
+        2560,
+        1440
+      ],
+      "expected": {
+        "map": "Thicket Around the Beach I",
+        "region": "Victoria Road",
+        "character": "MasterPaint",
+        "layout": "compact"
+      },
+      "browser": {
+        "localized": true,
+        "layout": "compact",
+        "map": "Thicket Around the Beach I",
+        "region": "victoria Road",
+        "character": null,
+        "rawMap": "victoria Road : Thicket Around the Beach I",
+        "rawCharacter": "mMasterFaint",
+        "mapReason": "exact dictionary match",
+        "characterReason": "HUD localization, complete name or recognition quality not verified.",
+        "mapRoi": {
+          "h": 36,
+          "w": 506,
+          "x": 3,
+          "y": 1
+        },
+        "characterRoi": {
+          "h": 26,
+          "w": 216,
+          "x": 650,
+          "y": 1408
+        },
+        "anchors": {
+          "minimap_caption": {
+            "rect": {
+              "h": 21,
+              "w": 86,
+              "x": 11,
+              "y": 13
+            },
+            "score": null,
+            "source": "default"
+          },
+          "minimap_world": {
+            "rect": {
+              "h": 28,
+              "w": 74,
+              "x": 566,
+              "y": 6
+            },
+            "score": 1,
+            "source": "matched"
+          },
+          "minimap_world_gray": {
+            "rect": {
+              "h": 28,
+              "w": 75,
+              "x": 566,
+              "y": 6
+            },
+            "score": 0.999998927116394,
+            "source": "matched"
+          },
+          "status_lv": {
+            "rect": {
+              "h": 36,
+              "w": 50,
+              "x": 548,
+              "y": 1390
+            },
+            "score": 1,
+            "source": "matched"
+          }
+        },
+        "firstMs": 330.6000000014901,
+        "ocrMs": 160.40000000596046,
+        "warmMs": [
+          4.299999997019768,
+          4.200000002980232,
+          3.899999998509884,
+          4.100000001490116,
+          3.899999998509884
+        ],
+        "memoryBytes": 125108224,
+        "deterministicRepeats": true
+      },
+      "native": {
+        "rawMap": {
+          "name": "Thicket Around the Beach I",
+          "region": "Victoria Road",
+          "type": "map"
+        },
+        "acceptedMap": "Thicket Around the Beach I",
+        "validation": "map dictionary accepted Thicket Around the Beach I: exact dictionary match; native confidence 0.50 is unchecked metadata",
+        "character": "MasterPaint",
+        "roiOcrMs": 10.557000637054443,
+        "note": "Official recognize CLI on the identical frame. ROI OCR only; not live capture/localization/stabilization latency."
+      }
+    },
+    {
+      "id": "1440-compact-shop",
+      "split": "development",
+      "path": "external/mpl-ocr/fixtures/local/compact-failing-20261211/0001_full.png",
+      "sha256": "7a760d8dafe49c7f2af932e2b8e36fea82dac1b6ee490fe7260fe020462080e1",
+      "size": [
+        2560,
+        1440
+      ],
+      "expected": {
+        "map": "Perion Department Store",
+        "region": "Victoria Road",
+        "character": "MasterPaint",
+        "layout": "compact"
+      },
+      "browser": {
+        "localized": true,
+        "layout": "compact",
+        "map": "Perion Department Store",
+        "region": "Victoria Road",
+        "character": null,
+        "rawMap": "Victoria Road :Perion Department Store",
+        "rawCharacter": "mMasterFaint",
+        "mapReason": "exact dictionary match",
+        "characterReason": "HUD localization, complete name or recognition quality not verified.",
+        "mapRoi": {
+          "h": 36,
+          "w": 484,
+          "x": 3,
+          "y": 1
+        },
+        "characterRoi": {
+          "h": 26,
+          "w": 216,
+          "x": 650,
+          "y": 1408
+        },
+        "anchors": {
+          "minimap_caption": {
+            "rect": {
+              "h": 21,
+              "w": 86,
+              "x": 11,
+              "y": 13
+            },
+            "score": null,
+            "source": "default"
+          },
+          "minimap_world": {
+            "rect": {
+              "h": 28,
+              "w": 74,
+              "x": 544,
+              "y": 6
+            },
+            "score": 1,
+            "source": "matched"
+          },
+          "minimap_world_gray": {
+            "rect": {
+              "h": 28,
+              "w": 75,
+              "x": 544,
+              "y": 6
+            },
+            "score": 0.999998927116394,
+            "source": "matched"
+          },
+          "status_lv": {
+            "rect": {
+              "h": 36,
+              "w": 50,
+              "x": 548,
+              "y": 1390
+            },
+            "score": 1,
+            "source": "matched"
+          }
+        },
+        "firstMs": 305.30000000447035,
+        "ocrMs": 150.30000000447035,
+        "warmMs": [
+          4.5999999940395355,
+          4.800000004470348,
+          4.799999997019768,
+          4.700000002980232,
+          4.5
+        ],
+        "memoryBytes": 125108224,
+        "deterministicRepeats": true
+      },
+      "native": {
+        "rawMap": {
+          "name": "Perion Department Store",
+          "region": "Victoria Road",
+          "type": "map"
+        },
+        "acceptedMap": "Perion Department Store",
+        "validation": "map dictionary accepted Perion Department Store: exact dictionary match; native confidence 0.50 is unchecked metadata",
+        "character": "MasterPaint",
+        "roiOcrMs": 12.699299812316895,
+        "note": "Official recognize CLI on the identical frame. ROI OCR only; not live capture/localization/stabilization latency."
+      }
+    },
+    {
+      "id": "768-text-only-shop",
+      "split": "development",
+      "path": "external/mpl-ocr/fixtures/local/text-only-1366-perion-department-store-20261211/0001_full.png",
+      "sha256": "4465c4022bb188ca8d0616b219e408297e68370bd224dd887e1abf8157901a55",
+      "size": [
+        1366,
+        768
+      ],
+      "expected": {
+        "map": null,
+        "region": "",
+        "character": null,
+        "layout": "hidden"
+      },
+      "browser": {
+        "localized": false,
+        "layout": "hidden",
+        "map": null,
+        "region": "",
+        "character": null,
+        "rawMap": "",
+        "rawCharacter": "",
+        "mapReason": "Minimap localization failed.",
+        "characterReason": "HUD localization, complete name or recognition quality not verified.",
+        "mapRoi": {
+          "h": 32,
+          "w": 400,
+          "x": 48,
+          "y": 27
+        },
+        "characterRoi": {
+          "h": 14,
+          "w": 101,
+          "x": 362,
+          "y": 751
+        },
+        "anchors": {
+          "minimap_caption": {
+            "rect": {
+              "h": 11,
+              "w": 46,
+              "x": 6,
+              "y": 7
+            },
+            "score": 0.44562116265296936,
+            "source": "default"
+          },
+          "minimap_world": {
+            "rect": {
+              "h": 15,
+              "w": 40,
+              "x": 270,
+              "y": 175
+            },
+            "score": 0.9279241561889648,
+            "source": "matched"
+          },
+          "minimap_world_gray": {
+            "rect": {
+              "h": 15,
+              "w": 40,
+              "x": 270,
+              "y": 175
+            },
+            "score": 0.9279241561889648,
+            "source": "matched"
+          },
+          "status_lv": {
+            "rect": {
+              "h": 19,
+              "w": 27,
+              "x": 293,
+              "y": 741
+            },
+            "score": 0.1969628930091858,
+            "source": "default"
+          }
+        },
+        "firstMs": 150.10000000149012,
+        "ocrMs": 0.10000000149011612,
+        "warmMs": [
+          142.5,
+          141.5,
+          143.20000000298023,
+          142.10000000149012,
+          141.29999999701977
+        ],
+        "memoryBytes": 37027840,
+        "deterministicRepeats": true
+      },
+      "native": {
+        "rawMap": {
+          "type": "empty"
+        },
+        "acceptedMap": null,
+        "validation": "native value is not a structured map",
+        "character": null,
+        "roiOcrMs": 8.78770038485527,
+        "note": "Official recognize CLI on the identical frame. ROI OCR only; not live capture/localization/stabilization latency."
+      }
+    },
+    {
+      "id": "768-text-only",
+      "split": "development",
+      "path": "external/mpl-ocr/fixtures/local/live-text-only-20261212/0001_full.png",
+      "sha256": "b7903860c8e4a8ce2df2f413bd8cff305a31a8722f17171d2e9cacc52a6ecb17",
+      "size": [
+        1366,
+        768
+      ],
+      "expected": {
+        "map": "Excavation Site III",
+        "region": "Victoria Road",
+        "character": "MasterPaint",
+        "layout": "text_only"
+      },
+      "browser": {
+        "localized": true,
+        "layout": "text_only",
+        "map": "Excavation Site III",
+        "region": "Victoria Road",
+        "character": "MasterPaint",
+        "rawMap": "Victoria Road : Excavation Site lll",
+        "rawCharacter": "MasterPaint",
+        "mapReason": "exact dictionary match",
+        "characterReason": "Verified bottom-HUD geometry and character syntax.",
+        "mapRoi": {
+          "h": 16,
+          "w": 199,
+          "x": 3,
+          "y": 1
+        },
+        "characterRoi": {
+          "h": 14,
+          "w": 101,
+          "x": 362,
+          "y": 751
+        },
+        "anchors": {
+          "minimap_caption": {
+            "rect": {
+              "h": 11,
+              "w": 46,
+              "x": 6,
+              "y": 7
+            },
+            "score": null,
+            "source": "default"
+          },
+          "minimap_world": {
+            "rect": {
+              "h": 15,
+              "w": 40,
+              "x": 256,
+              "y": 20
+            },
+            "score": 0.8288730978965759,
+            "source": "matched"
+          },
+          "minimap_world_gray": {
+            "rect": {
+              "h": 15,
+              "w": 40,
+              "x": 256,
+              "y": 20
+            },
+            "score": 0.8288730978965759,
+            "source": "matched"
+          },
+          "status_lv": {
+            "rect": {
+              "h": 19,
+              "w": 27,
+              "x": 293,
+              "y": 741
+            },
+            "score": 0.9999998807907104,
+            "source": "matched"
+          }
+        },
+        "firstMs": 42.900000005960464,
+        "ocrMs": 0.30000000447034836,
+        "warmMs": [
+          1.5999999940395355,
+          1.6000000014901161,
+          1.1000000014901161,
+          1.1000000014901161,
+          1.1000000014901161
+        ],
+        "memoryBytes": 37027840,
+        "deterministicRepeats": true
+      },
+      "native": {
+        "rawMap": {
+          "name": "Excavation Site III",
+          "region": "Victoria Road",
+          "type": "map"
+        },
+        "acceptedMap": "Excavation Site III",
+        "validation": "map dictionary accepted Excavation Site III: exact dictionary match; native confidence 0.50 is unchecked metadata",
+        "character": "MasterPaint",
+        "roiOcrMs": 9.24909994006157,
+        "note": "Official recognize CLI on the identical frame. ROI OCR only; not live capture/localization/stabilization latency."
+      }
+    },
+    {
+      "id": "1440-free-market",
+      "split": "development",
+      "path": "external/mpl-ocr/fixtures/local/live-free-market-20261212/0001_full.png",
+      "sha256": "40ef5fc8055ef6c85530332d6607fffa1f51b01149f32b73499e95821889a526",
+      "size": [
+        2560,
+        1440
+      ],
+      "expected": {
+        "map": "Free Market <7>",
+        "region": "Hidden Street",
+        "character": "MasterPaint",
+        "layout": "compact"
+      },
+      "browser": {
+        "localized": true,
+        "layout": "compact",
+        "map": "Free Market <7>",
+        "region": "Hidden Street",
+        "character": null,
+        "rawMap": "Hidden Street : Free Market <7 >",
+        "rawCharacter": "mMasterFaint",
+        "mapReason": "exact dictionary match",
+        "characterReason": "HUD localization, complete name or recognition quality not verified.",
+        "mapRoi": {
+          "h": 36,
+          "w": 384,
+          "x": 3,
+          "y": 1
+        },
+        "characterRoi": {
+          "h": 26,
+          "w": 216,
+          "x": 650,
+          "y": 1408
+        },
+        "anchors": {
+          "minimap_caption": {
+            "rect": {
+              "h": 21,
+              "w": 86,
+              "x": 11,
+              "y": 13
+            },
+            "score": 0.44718924164772034,
+            "source": "default"
+          },
+          "minimap_world": {
+            "rect": {
+              "h": 28,
+              "w": 74,
+              "x": 444,
+              "y": 6
+            },
+            "score": 1,
+            "source": "matched"
+          },
+          "minimap_world_gray": {
+            "rect": {
+              "h": 28,
+              "w": 75,
+              "x": 444,
+              "y": 6
+            },
+            "score": 0.999998927116394,
+            "source": "matched"
+          },
+          "status_lv": {
+            "rect": {
+              "h": 36,
+              "w": 50,
+              "x": 548,
+              "y": 1390
+            },
+            "score": 1,
+            "source": "matched"
+          }
+        },
+        "firstMs": 1761.2000000029802,
+        "ocrMs": 158,
+        "warmMs": [
+          4,
+          3.7999999970197678,
+          3.7000000029802322,
+          3.6999999955296516,
+          3.9000000059604645
+        ],
+        "memoryBytes": 125108224,
+        "deterministicRepeats": true
+      },
+      "native": {
+        "rawMap": {
+          "name": "Free Market",
+          "region": "Hidden Street",
+          "type": "map"
+        },
+        "acceptedMap": "Free Market",
+        "validation": "map dictionary accepted Free Market: dictionary accepted unsuffixed variant family Free Market; room suffix was not visible; native confidence 0.50 is unchecked metadata; three distinct observations required because the room suffix is unavailable",
+        "character": "MasterPaint",
+        "roiOcrMs": 11.892700433731079,
+        "note": "Official recognize CLI on the identical frame. ROI OCR only; not live capture/localization/stabilization latency."
+      }
+    },
+    {
+      "id": "1440-subway",
+      "split": "development",
+      "path": "external/mpl-ocr/fixtures/local/live-kerning-subway-20261212-b/0001_full.png",
+      "sha256": "c6285cb4799a71f046cc71798cae249e3eac94cec3362d9a3153f4834cc57ea4",
+      "size": [
+        2560,
+        1440
+      ],
+      "expected": {
+        "map": "Line 1 <Area 3>",
+        "region": "Kerning City Subway",
+        "character": "MasterPaint",
+        "layout": "expanded"
+      },
+      "browser": {
+        "localized": true,
+        "layout": "expanded",
+        "map": "Line 1 <Area 3>",
+        "region": "Kerning City Subway",
+        "character": null,
+        "rawMap": "Kerning City Subway\nLine 1<Area 3>",
+        "rawCharacter": "mMasterFaint",
+        "mapReason": "exact dictionary match",
+        "characterReason": "HUD localization, complete name or recognition quality not verified.",
+        "mapRoi": {
+          "h": 60,
+          "w": 750,
+          "x": 90,
+          "y": 51
+        },
+        "characterRoi": {
+          "h": 26,
+          "w": 216,
+          "x": 650,
+          "y": 1408
+        },
+        "anchors": {
+          "minimap_caption": {
+            "rect": {
+              "h": 21,
+              "w": 86,
+              "x": 11,
+              "y": 13
+            },
+            "score": 0.9999999403953552,
+            "source": "matched"
+          },
+          "minimap_world": {
+            "rect": {
+              "h": 28,
+              "w": 75,
+              "x": 566,
+              "y": 6
+            },
+            "score": null,
+            "source": "default"
+          },
+          "minimap_world_gray": {
+            "rect": {
+              "h": 28,
+              "w": 75,
+              "x": 566,
+              "y": 6
+            },
+            "score": null,
+            "source": "default"
+          },
+          "status_lv": {
+            "rect": {
+              "h": 36,
+              "w": 50,
+              "x": 548,
+              "y": 1390
+            },
+            "score": 1,
+            "source": "matched"
+          }
+        },
+        "firstMs": 264.29999999701977,
+        "ocrMs": 154.09999999403954,
+        "warmMs": [
+          4.600000001490116,
+          4.200000002980232,
+          4.100000001490116,
+          4.299999997019768,
+          4.100000001490116
+        ],
+        "memoryBytes": 125108224,
+        "deterministicRepeats": true
+      },
+      "native": {
+        "rawMap": {
+          "name": "Line 1 <Area 33",
+          "region": "Kerning City Subway",
+          "type": "map"
+        },
+        "acceptedMap": "Line 1 <Area 3>",
+        "validation": "map dictionary accepted Line 1 <Area 3>: snapped with Levenshtein similarity 0.91; native confidence 0.50 is unchecked metadata",
+        "character": "MasterPaint",
+        "roiOcrMs": 15.488000392913818,
+        "note": "Official recognize CLI on the identical frame. ROI OCR only; not live capture/localization/stabilization latency."
+      }
+    },
+    {
+      "id": "1440-proudgay",
+      "split": "development",
+      "path": "external/mpl-ocr/fixtures/local/proudgay-20261212/0001_full.png",
+      "sha256": "2d265489e206822bd0ede07654ad4b1de5e3838acd610a6ed3c1770663c49506",
+      "size": [
+        2560,
+        1440
+      ],
+      "expected": {
+        "map": "Sleepywood",
+        "region": "Dungeon",
+        "character": "ProudGay",
+        "layout": "compact"
+      },
+      "browser": {
+        "localized": true,
+        "layout": "compact",
+        "map": null,
+        "region": "Dungeon",
+        "character": null,
+        "rawMap": "Dungeon: Sleepywwood",
+        "rawCharacter": "FroudGay",
+        "mapReason": "snapped with Levenshtein similarity 0.91; OCR confidence 0.5",
+        "characterReason": "HUD localization, complete name or recognition quality not verified.",
+        "mapRoi": {
+          "h": 36,
+          "w": 280,
+          "x": 3,
+          "y": 1
+        },
+        "characterRoi": {
+          "h": 26,
+          "w": 216,
+          "x": 650,
+          "y": 1408
+        },
+        "anchors": {
+          "minimap_caption": {
+            "rect": {
+              "h": 21,
+              "w": 86,
+              "x": 11,
+              "y": 13
+            },
+            "score": null,
+            "source": "default"
+          },
+          "minimap_world": {
+            "rect": {
+              "h": 28,
+              "w": 74,
+              "x": 340,
+              "y": 6
+            },
+            "score": 1,
+            "source": "matched"
+          },
+          "minimap_world_gray": {
+            "rect": {
+              "h": 28,
+              "w": 75,
+              "x": 340,
+              "y": 6
+            },
+            "score": 0.999998927116394,
+            "source": "matched"
+          },
+          "status_lv": {
+            "rect": {
+              "h": 36,
+              "w": 50,
+              "x": 548,
+              "y": 1390
+            },
+            "score": 0.904322624206543,
+            "source": "matched"
+          }
+        },
+        "firstMs": 270.5,
+        "ocrMs": 130.5,
+        "warmMs": [
+          4.699999995529652,
+          4.800000004470348,
+          4.399999998509884,
+          4.399999998509884,
+          4.200000002980232
+        ],
+        "memoryBytes": 125108224,
+        "deterministicRepeats": true
+      },
+      "native": {
+        "rawMap": {
+          "name": "Sleepywood",
+          "region": "Dungeon",
+          "type": "map"
+        },
+        "acceptedMap": "Sleepywood",
+        "validation": "map dictionary accepted Sleepywood: exact dictionary match; native confidence 0.50 is unchecked metadata",
+        "character": "ProudGay",
+        "roiOcrMs": 11.442399978637695,
+        "note": "Official recognize CLI on the identical frame. ROI OCR only; not live capture/localization/stabilization latency."
+      }
+    },
+    {
+      "id": "1440-expanded-free-market",
+      "split": "development",
+      "path": "external/mpl-ocr/external/mpl-ocr/fixtures/local/live-character-failure-20261212/0001_full.png",
+      "sha256": "d63350beed6b3c6e7092b7c3af7834c66ce96eabde7af56c21220303beab3f33",
+      "size": [
+        2560,
+        1440
+      ],
+      "expected": {
+        "map": "Free Market <7>",
+        "region": "Hidden Street",
+        "character": "MasterPaint",
+        "layout": "expanded"
+      },
+      "browser": {
+        "localized": true,
+        "layout": "expanded",
+        "map": "Free Market <7>",
+        "region": "Hidden Street",
+        "character": null,
+        "rawMap": "Hidden Street\nFree Market <7>",
+        "rawCharacter": "mMasterFaint",
+        "mapReason": "exact dictionary match",
+        "characterReason": "HUD localization, complete name or recognition quality not verified.",
+        "mapRoi": {
+          "h": 60,
+          "w": 750,
+          "x": 90,
+          "y": 51
+        },
+        "characterRoi": {
+          "h": 26,
+          "w": 216,
+          "x": 650,
+          "y": 1408
+        },
+        "anchors": {
+          "minimap_caption": {
+            "rect": {
+              "h": 21,
+              "w": 86,
+              "x": 11,
+              "y": 13
+            },
+            "score": 0.9999999403953552,
+            "source": "matched"
+          },
+          "minimap_world": {
+            "rect": {
+              "h": 28,
+              "w": 75,
+              "x": 566,
+              "y": 6
+            },
+            "score": null,
+            "source": "default"
+          },
+          "minimap_world_gray": {
+            "rect": {
+              "h": 28,
+              "w": 75,
+              "x": 566,
+              "y": 6
+            },
+            "score": null,
+            "source": "default"
+          },
+          "status_lv": {
+            "rect": {
+              "h": 36,
+              "w": 50,
+              "x": 548,
+              "y": 1390
+            },
+            "score": 1,
+            "source": "matched"
+          }
+        },
+        "firstMs": 222.09999999403954,
+        "ocrMs": 137.29999999701977,
+        "warmMs": [
+          4.200000002980232,
+          3.7999999970197678,
+          3.8000000044703484,
+          3.6999999955296516,
+          3.7000000029802322
+        ],
+        "memoryBytes": 125108224,
+        "deterministicRepeats": true
+      },
+      "native": {
+        "rawMap": {
+          "name": "Free Market e-7>",
+          "region": "Hidden Street",
+          "type": "map"
+        },
+        "acceptedMap": "Free Market <7>",
+        "validation": "map dictionary accepted Free Market <7>: dictionary accepted explicit numeric variant suffix Free Market <7>; native confidence 0.50 is unchecked metadata",
+        "character": "MasterPaint",
+        "roiOcrMs": 16.921000480651855,
+        "note": "Official recognize CLI on the identical frame. ROI OCR only; not live capture/localization/stabilization latency."
+      }
+    },
+    {
+      "id": "heldout-perion-street-corner",
+      "split": "heldout",
+      "path": "external/mpl-ocr/fixtures/local/live-2560-20261211-current2/0001_full.png",
+      "sha256": "69e2fc4d1c37ff02b62bd2d9eac61226b5ef37c3415fe360fdc3b53fe8cb9183",
+      "size": [
+        2560,
+        1440
+      ],
+      "expected": {
+        "map": "Perion Street Corner",
+        "region": "Victoria Road",
+        "character": "MasterPaint",
+        "layout": "expanded"
+      },
+      "browser": {
+        "localized": true,
+        "layout": "expanded",
+        "map": "Perion Street Corner",
+        "region": "Victoria Road",
+        "character": null,
+        "rawMap": "Victoria Road\nPerion Street Corner",
+        "rawCharacter": "mMasterFaint",
+        "mapReason": "exact dictionary match",
+        "characterReason": "HUD localization, complete name or recognition quality not verified.",
+        "mapRoi": {
+          "h": 60,
+          "w": 750,
+          "x": 90,
+          "y": 51
+        },
+        "characterRoi": {
+          "h": 26,
+          "w": 216,
+          "x": 650,
+          "y": 1408
+        },
+        "anchors": {
+          "minimap_caption": {
+            "rect": {
+              "h": 21,
+              "w": 86,
+              "x": 11,
+              "y": 13
+            },
+            "score": 0.9999999403953552,
+            "source": "matched"
+          },
+          "minimap_world": {
+            "rect": {
+              "h": 28,
+              "w": 75,
+              "x": 566,
+              "y": 6
+            },
+            "score": null,
+            "source": "default"
+          },
+          "minimap_world_gray": {
+            "rect": {
+              "h": 28,
+              "w": 75,
+              "x": 566,
+              "y": 6
+            },
+            "score": null,
+            "source": "default"
+          },
+          "status_lv": {
+            "rect": {
+              "h": 36,
+              "w": 50,
+              "x": 548,
+              "y": 1390
+            },
+            "score": 1,
+            "source": "matched"
+          }
+        },
+        "firstMs": 333.80000000447035,
+        "ocrMs": 202.10000000149012,
+        "warmMs": [
+          4.799999997019768,
+          4.600000001490116,
+          4.100000001490116,
+          4.699999995529652,
+          4.4000000059604645
+        ],
+        "memoryBytes": 125108224,
+        "deterministicRepeats": true
+      },
+      "native": {
+        "rawMap": {
+          "name": "Perion Street Corner",
+          "region": "Victoria Road",
+          "type": "map"
+        },
+        "acceptedMap": "Perion Street Corner",
+        "validation": "map dictionary accepted Perion Street Corner: exact dictionary match; native confidence 0.50 is unchecked metadata",
+        "character": "MasterPaint",
+        "roiOcrMs": 12.923600196838379,
+        "note": "Official recognize CLI on the identical frame. ROI OCR only; not live capture/localization/stabilization latency."
+      }
+    },
+    {
+      "id": "heldout-shop",
+      "split": "heldout",
+      "path": "external/mpl-ocr/fixtures/local/diagnostic-expanded-20261211b/0001_full.png",
+      "sha256": "36f537e396bf6e5f5205c0a1ed3bc7f098d061673e2226ed19d06f0a0cf20db6",
+      "size": [
+        2560,
+        1440
+      ],
+      "expected": {
+        "map": "Perion Department Store",
+        "region": "Victoria Road",
+        "character": "MasterPaint",
+        "layout": "compact"
+      },
+      "browser": {
+        "localized": true,
+        "layout": "compact",
+        "map": "Perion Department Store",
+        "region": "Victoria Road",
+        "character": null,
+        "rawMap": "Victoria Road :Perion Department Store",
+        "rawCharacter": "mMasterFaint",
+        "mapReason": "exact dictionary match",
+        "characterReason": "HUD localization, complete name or recognition quality not verified.",
+        "mapRoi": {
+          "h": 36,
+          "w": 484,
+          "x": 3,
+          "y": 1
+        },
+        "characterRoi": {
+          "h": 26,
+          "w": 216,
+          "x": 650,
+          "y": 1408
+        },
+        "anchors": {
+          "minimap_caption": {
+            "rect": {
+              "h": 21,
+              "w": 86,
+              "x": 11,
+              "y": 13
+            },
+            "score": null,
+            "source": "default"
+          },
+          "minimap_world": {
+            "rect": {
+              "h": 28,
+              "w": 74,
+              "x": 544,
+              "y": 6
+            },
+            "score": 1,
+            "source": "matched"
+          },
+          "minimap_world_gray": {
+            "rect": {
+              "h": 28,
+              "w": 75,
+              "x": 544,
+              "y": 6
+            },
+            "score": 0.999998927116394,
+            "source": "matched"
+          },
+          "status_lv": {
+            "rect": {
+              "h": 36,
+              "w": 50,
+              "x": 548,
+              "y": 1390
+            },
+            "score": 1,
+            "source": "matched"
+          }
+        },
+        "firstMs": 301.3999999985099,
+        "ocrMs": 145.39999999850988,
+        "warmMs": [
+          4.700000002980232,
+          4.600000001490116,
+          4.299999997019768,
+          4.700000002980232,
+          4
+        ],
+        "memoryBytes": 125108224,
+        "deterministicRepeats": true
+      },
+      "native": {
+        "rawMap": {
+          "name": "Perion Department Store",
+          "region": "Victoria Road",
+          "type": "map"
+        },
+        "acceptedMap": "Perion Department Store",
+        "validation": "map dictionary accepted Perion Department Store: exact dictionary match; native confidence 0.50 is unchecked metadata",
+        "character": "MasterPaint",
+        "roiOcrMs": 13.203499794006348,
+        "note": "Official recognize CLI on the identical frame. ROI OCR only; not live capture/localization/stabilization latency."
+      }
+    },
+    {
+      "id": "heldout-primeval-forest",
+      "split": "heldout",
+      "path": "external/mpl-ocr/fixtures/local/compact-relocation-20261211/0004_full.png",
+      "sha256": "4e4449302455d9f0c4e2e250aa6cac1bf21b46eb574e8d647242ed5345e3ce3d",
+      "size": [
+        2560,
+        1440
+      ],
+      "expected": {
+        "map": "Primeval Forest I",
+        "region": "Shallow Passage",
+        "character": "MasterPaint",
+        "layout": "expanded"
+      },
+      "browser": {
+        "localized": true,
+        "layout": "expanded",
+        "map": null,
+        "region": "Shallow Passage",
+        "character": null,
+        "rawMap": "Shallow Passage\nPrimeval Forest",
+        "rawCharacter": "mMasterFaint",
+        "mapReason": "dictionary candidate adds a missing Roman suffix; OCR confidence 0.6",
+        "characterReason": "HUD localization, complete name or recognition quality not verified.",
+        "mapRoi": {
+          "h": 60,
+          "w": 750,
+          "x": 90,
+          "y": 51
+        },
+        "characterRoi": {
+          "h": 26,
+          "w": 216,
+          "x": 650,
+          "y": 1408
+        },
+        "anchors": {
+          "minimap_caption": {
+            "rect": {
+              "h": 21,
+              "w": 86,
+              "x": 11,
+              "y": 13
+            },
+            "score": 0.9999999403953552,
+            "source": "matched"
+          },
+          "minimap_world": {
+            "rect": {
+              "h": 28,
+              "w": 75,
+              "x": 566,
+              "y": 6
+            },
+            "score": null,
+            "source": "default"
+          },
+          "minimap_world_gray": {
+            "rect": {
+              "h": 28,
+              "w": 75,
+              "x": 566,
+              "y": 6
+            },
+            "score": null,
+            "source": "default"
+          },
+          "status_lv": {
+            "rect": {
+              "h": 36,
+              "w": 50,
+              "x": 548,
+              "y": 1390
+            },
+            "score": 1,
+            "source": "matched"
+          }
+        },
+        "firstMs": 277.19999999552965,
+        "ocrMs": 167.69999999552965,
+        "warmMs": [
+          4.899999998509884,
+          4.300000004470348,
+          4.199999995529652,
+          4.300000004470348,
+          4.199999995529652
+        ],
+        "memoryBytes": 125108224,
+        "deterministicRepeats": true
+      },
+      "native": {
+        "rawMap": {
+          "name": "Pri•neval Forest I",
+          "region": "Shallow Passage",
+          "type": "map"
+        },
+        "acceptedMap": "Primeval Forest I",
+        "validation": "map dictionary accepted Primeval Forest I: snapped with Levenshtein similarity 0.93; native confidence 0.50 is unchecked metadata",
+        "character": "MasterPaint",
+        "roiOcrMs": 10.68429970741272,
+        "note": "Official recognize CLI on the identical frame. ROI OCR only; not live capture/localization/stabilization latency."
+      }
+    }
+  ]
+}

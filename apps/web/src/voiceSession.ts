@@ -14,6 +14,33 @@ export function confirmedMapScope(location: MapLocation, world: string, channel:
   return { world: world as 'Windia' | 'Zenith', channel: numeric, mapName: location.mapName, region: typeof region === 'string' ? region : '' };
 }
 
+/**
+ * Returns the scope that is safe to keep/join during a short OCR pause.
+ *
+ * A pending or stale reading never contributes a new map name here. It can
+ * only reuse the exact map that was already confirmed in this capture session,
+ * while the provider is still connected. This keeps the join control usable
+ * and prevents a transient Browser OCR miss from dropping an active room.
+ */
+export function stableMapScope(
+  location: MapLocation,
+  world: string,
+  channel: string,
+  lastConfirmed: MapVoiceScope | null,
+): MapVoiceScope | null {
+  const current = confirmedMapScope(location, world, channel);
+  if (current) return current;
+  if (!lastConfirmed || !location.mapName || location.mapName !== lastConfirmed.mapName) return null;
+  if (location.mapState !== 'pending' && location.mapState !== 'stale') return null;
+  const connected = location.detectionProvider === 'browser'
+    ? location.captureConnection === 'connected'
+    : location.nativeConnection === 'connected';
+  if (!connected || !['Windia', 'Zenith'].includes(world)) return null;
+  const numeric = Number(channel.replace(/^CH\s*/i, ''));
+  if (!Number.isInteger(numeric) || numeric < 1 || numeric > 40) return null;
+  return { ...lastConfirmed, world: world as 'Windia' | 'Zenith', channel: numeric };
+}
+
 /** Sole owner of primary joins/leaves. UI tabs never enter this controller. */
 export class VoiceSessionController {
   private revision = 0;

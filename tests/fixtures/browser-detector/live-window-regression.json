@@ -1,0 +1,25 @@
+{
+  "note": "Actual getDisplayMedia captures of MapleStory, no replay. The 1366 client includes OS caption in a 1368x800 source. 2560 recognition is still unconfirmed; never accept MasterFaint. Calibration uses a different native WGC frame and only the WORLD button.",
+  "fixtures": [
+    {
+      "path": "external/mpl-ocr/fixtures/local/browser-game-window-20261213/1366-window.png",
+      "sha256": "befbf773404ff6ba3a7d23120a9a7bc73e8049b195ef1b5ff42366bba42b28af",
+      "expected": {
+        "map": "Excavation Site II",
+        "character": "MasterPaint",
+        "actualCharacter": "MasterPaint",
+        "layout": "text_only"
+      }
+    },
+    {
+      "path": "external/mpl-ocr/fixtures/local/browser-game-window-20261213/2560-window.png",
+      "sha256": "0bc3194c85a67eb49e586f57048c8304dc9543f7ee648a89983bb245cfc0e479",
+      "expected": {
+        "map": "Excavation Site II",
+        "character": null,
+        "actualCharacter": "MasterPaint",
+        "layout": "compact"
+      }
+    }
+  ]
+}

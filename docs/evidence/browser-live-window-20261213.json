@@ -1,0 +1,189 @@
+{
+  "source": "Actual browser getDisplayMedia against the live MapleStory window; no fixture pixels injected.",
+  "client": {
+    "width": 1366,
+    "height": 768
+  },
+  "captured": {
+    "width": 1368,
+    "height": 800,
+    "settings": {
+      "aspectRatio": 1.71,
+      "cursor": "always",
+      "deviceId": "window:2164984:0",
+      "displaySurface": "window",
+      "frameRate": 10,
+      "height": 800,
+      "logicalSurface": true,
+      "resizeMode": "none",
+      "screenPixelRatio": 1,
+      "width": 1368
+    }
+  },
+  "retainedObservations": 40,
+  "maps": [
+    "Excavation Site II"
+  ],
+  "characters": [
+    "MasterPaint"
+  ],
+  "lastReading": {
+    "frameId": 59,
+    "capturedAt": 1797158587735,
+    "result": {
+      "map": "Excavation Site II",
+      "region": "Victoria Road",
+      "character": "MasterPaint",
+      "job": "Assassin",
+      "rawMap": "Victoria Road : Excavation Site ll",
+      "rawCharacter": "MasterPaint",
+      "mapConfidence": 1,
+      "characterConfidence": 1,
+      "mapReason": "exact dictionary match",
+      "characterReason": "Verified bottom-HUD geometry and character syntax.",
+      "localization": {
+        "anchor": {
+          "h": 21,
+          "w": 276,
+          "x": 0,
+          "y": 29
+        },
+        "calibration": {
+          "anchor_search": {
+            "minimap_caption": {
+              "candidates": 0,
+              "rejection": "anchor search deferred during focused recovery",
+              "score": null
+            },
+            "minimap_world": {
+              "candidates": 1428,
+              "rejection": null,
+              "score": 0.9994052648544312
+            },
+            "minimap_world_gray": {
+              "candidates": 0,
+              "rejection": "anchor search deferred during focused recovery",
+              "score": null
+            },
+            "status_lv": {
+              "candidates": 1500,
+              "rejection": null,
+              "score": 0.999992311000824
+            }
+          },
+          "anchors": {
+            "minimap_caption": {
+              "rect": {
+                "h": 11,
+                "w": 46,
+                "x": 6,
+                "y": 7
+              },
+              "score": null,
+              "source": "default"
+            },
+            "minimap_world": {
+              "rect": {
+                "h": 16,
+                "w": 39,
+                "x": 229,
+                "y": 33
+              },
+              "score": 0.9994052648544312,
+              "source": "matched"
+            },
+            "minimap_world_gray": {
+              "rect": {
+                "h": 15,
+                "w": 40,
+                "x": 302,
+                "y": 3
+              },
+              "score": null,
+              "source": "default"
+            },
+            "status_lv": {
+              "rect": {
+                "h": 19,
+                "w": 27,
+                "x": 294,
+                "y": 772
+              },
+              "score": 0.999992311000824,
+              "source": "matched"
+            }
+          },
+          "capture": {
+            "character_name": {
+              "h": 14,
+              "w": 101,
+              "x": 363,
+              "y": 782
+            },
+            "job": {
+              "h": 13,
+              "w": 101,
+              "x": 363,
+              "y": 767
+            },
+            "map_name": {
+              "h": 17,
+              "w": 197,
+              "x": 3,
+              "y": 30
+            }
+          },
+          "client_size": [
+            1368,
+            800
+          ],
+          "minimap_panel": {
+            "h": 21,
+            "w": 276,
+            "x": 0,
+            "y": 29
+          },
+          "rois": {
+            "character_name": {
+              "h": 14,
+              "w": 101,
+              "x": 363,
+              "y": 782
+            },
+            "job": {
+              "h": 13,
+              "w": 101,
+              "x": 363,
+              "y": 767
+            },
+            "map_name": {
+              "h": 17,
+              "w": 197,
+              "x": 3,
+              "y": 30
+            }
+          },
+          "scale": 1
+        },
+        "frameId": 59,
+        "hudVerified": true,
+        "layout": "text_only",
+        "localized": true,
+        "scale": 1,
+        "tracked": true
+      },
+      "ocrMs": 0.4000000059604645,
+      "totalMs": 1.7999999970197678,
+      "memoryBytes": 38141952,
+      "mapHash": "5400752070408825512",
+      "characterHash": "8137582076720412901",
+      "settleFrames": 2,
+      "engine": "cache"
+    },
+    "receivedAt": 1797158587736
+  },
+  "frontend": "Select your World and Channel\nWorld\nSelect world\nWindia\nZenith\nChannel\nSelect channel\nCH 1\nCH 2\nCH 3\nCH 4\nCH 5\nCH 6\nCH 7\nCH 8\nCH 9\nCH 10\nCH 11\nCH 12\nCH 13\nCH 14\nCH 15\nCH 16\nCH 17\nCH 18\nCH 19\nCH 20\nCH 21\nCH 22\nCH 23\nCH 24\nCH 25\nCH 26\nCH 27\nCH 28\nCH 29\nCH 30\nCH 31\nCH 32\nCH 33\nCH 34\nCH 35\nCH 36\nCH 37\nCH 38\nCH 39\nCH 40\nApply\n\nChoose your current world and channel. Map Voice connects players with the same location.\n\nMap detected\nExcavation Site II\n\nVictoria Road\n\n0 online\nStop detection\nLocal detection works without signing in.\nDetection settings\n\nOnly the game window is read locally. Your screen is never streamed.\n\nDetection mode\nNative Detection · Windows companion\nBrowser Detection · experimental, no installation\nTest tone on map changes\nEnter a map manually\nDeveloper OCR diagnostics\nActive OCR provider: Browser\nNative helper: Disconnected\nCaptured 12:43:07\nNative source 1368×800px\nAnchor scale 1.00\nMinimap text_only\nAnchor verified · 0.999\nSearch candidates 0\nMap ROI 3,30 197×17\nnone\n\nAll boxes and saved crops use source-frame pixels from video.videoWidth × video.videoHeight; the preview is percentage-scaled only for display.\n\ncapture\nregion\nocr\nvalidation\nstability\nExact native map crop\nNot captured\nExact native character crop\nNot captured\nRaw map OCR\nVictoria Road : Excavation Site ll\nAccepted map: Excavation Site II\nNormalized: Victoria Road : Excavation Site ll\nConfidence: 100% · current\nRaw character OCR\nMasterPaint\nAccepted character: MasterPaint\nNormalized: MasterPaint\nConfidence: 100% · current\nStability: map=current; character=current; settled=58\nBrowser local cache; source frame 58.\nexact dictionary match\nVerified bottom-HUD geometry and character syntax.\n1.8 ms processing; 36.4 MiB WASM memory.\nVerified anchor fast path.\nBrowser capture: initial 1368×800; source capability 1368×800; delivered 1368×800.",
+  "errors": [],
+  "screenUploadRequests": [],
+  "boundary": "Actual game, 1366 window, unchanged Excavation Site II, ten-second run retaining last 40 actual Worker observations. Not a real map transition or new authenticated account confirmation."
+}

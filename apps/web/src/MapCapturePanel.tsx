@@ -2,10 +2,12 @@ import { FormEvent, useEffect, useState } from 'react';
 import { Check, CheckCircle2, ChevronDown, Globe2, MapPinned, MonitorUp, Pencil, Settings2, Signal, Square, Users } from 'lucide-react';
 import type { MapLocation, OcrBox } from '@maple-voice/shared';
 import { displayMapChannel, MAPLE_WORLDS, MAPLE_CHANNELS } from './mapVoice';
+import type { MapPresentation } from './detection/mapPresentation';
 
 type Props = {
   signedIn: boolean;
   location: MapLocation;
+  presentation: MapPresentation;
   world: string;
   channel: string;
   autoJoin: boolean;
@@ -20,12 +22,14 @@ type Props = {
   editingContext?: boolean;
   onEditingContextChange?: (editing: boolean) => void;
   onlineCount?: number;
+  provider?: 'native' | 'browser';
+  onProvider?: (provider:'native'|'browser')=>void;
 };
 
 export function MapCapturePanel({
-  signedIn, location, world, channel, autoJoin, transitionTone,
+  signedIn, location, presentation, world, channel, autoJoin, transitionTone,
   onWorld, onChannel, onAutoJoin, onTransitionTone, onStart, onStop, onManual,
-  editingContext, onEditingContextChange, onlineCount = 0,
+  editingContext, onEditingContextChange, onlineCount = 0,provider='native',onProvider,
 }: Props) {
   const [map, setMap] = useState('');
   const [showManual, setShowManual] = useState(false);
@@ -37,24 +41,9 @@ export function MapCapturePanel({
   useEffect(() => {
     if (editing) { setDraftWorld(world); setDraftChannel(channel); }
   }, [editing, world, channel]);
-  const active = location.nativeConnection === 'connected' ||
-    location.nativeConnection === 'connecting' ||
-    location.status === 'capturing' || location.status === 'analyzing';
-  const confirmed = Boolean(location.mapName && (location.mapState === 'current' || location.status === 'confirmed'));
-  const region = (() => {
-    try {
-      const value = JSON.parse(location.diagnostics?.nativeMapValue ?? '{}') as { region?: unknown };
-      return typeof value.region === 'string' && confirmed ? value.region.trim() : '';
-    } catch { return ''; }
-  })();
-  const status = confirmed ? 'Map detected' :
-    location.mapState === 'pending' ? 'Confirming new map…' :
-    location.mapState === 'stale' ? 'Waiting for a fresh reading' :
-    active ? 'Looking for your map…' : 'Connect your game to begin';
-  const title = confirmed ? location.mapName :
-    location.mapState === 'pending' ? location.pendingMapName ?? 'Reading the minimap' :
-    location.mapState === 'stale' && location.mapName ? location.mapName : 'Your next adventure starts here';
-  const subtitle = [region, world.trim(), displayMapChannel(channel)].filter(Boolean).join(' · ');
+  const { active, confirmed, unavailable: mapUnavailable, name, title, label: status } = presentation;
+  const visibleMap = Boolean(name);
+  const subtitle = [presentation.region, world.trim(), displayMapChannel(channel)].filter(Boolean).join(' · ');
   function applyContext(event: FormEvent) {
     event.preventDefault();
     onWorld(draftWorld.trim()); onChannel(draftChannel.trim()); setEditing(false);
@@ -93,19 +82,19 @@ export function MapCapturePanel({
           </div>
         )}
       </section>
-      <section className={'detected-location ' + (confirmed ? 'is-confirmed' : '')} aria-live="polite">
+      <section className={'detected-location ' + (visibleMap ? 'has-location ' : '') + (confirmed ? 'is-confirmed ' : '') + (mapUnavailable ? 'is-unavailable' : '')} aria-live={mapUnavailable ? 'polite' : undefined}>
         <div className="location-symbol"><MapPinned size={32} strokeWidth={1.7} /></div>
         <div className="location-copy">
           <span className="location-status">{confirmed ? <CheckCircle2 size={17} /> : <span className="state-dot" />} {status}</span>
           <h3>{title}</h3>
-          <p>{confirmed || location.mapState === 'stale' ? subtitle : 'Your map name will appear automatically.'}</p>
-          {location.mapState === 'stale' && <small>Previous location · automatic switching paused</small>}
+          <p>{visibleMap ? subtitle : 'Your map name will appear automatically.'}</p>
+          {presentation.detail && <small>{presentation.detail}</small>}
         </div>
         {confirmed && <span className="location-online"><Users size={17} /> {onlineCount} online</span>}
       </section>
       <div className="game-connection-row">
         <button className={active ? 'compact secondary' : 'compact primary'} onClick={active ? onStop : onStart}>
-          {active ? <Square size={14} /> : <MonitorUp size={17} />} {active ? 'Stop detection' : 'Connect MapleStory'}
+          {active ? <Square size={14} /> : <MonitorUp size={17} />} {active ? 'Stop detection' : provider==='browser'?'Start Game Detection':'Connect MapleStory'}
         </button>
         {signedIn ? <label className="toggle"><input type="checkbox" checked={autoJoin} onChange={(e) => onAutoJoin(e.target.checked)} /> Follow map changes while in Map Voice</label> :
           <small>Local detection works without signing in.</small>}
@@ -114,6 +103,7 @@ export function MapCapturePanel({
       <details className="detection-settings">
         <summary><Settings2 size={15} /> Detection settings <ChevronDown size={14} /></summary>
         <p className="hint">Only the game window is read locally. Your screen is never streamed.</p>
+        {onProvider&&<label className="field">Detection mode<select value={provider} onChange={(e)=>onProvider(e.target.value as 'native'|'browser')}><option value="native">Native Detection · Windows companion</option><option value="browser">Browser Detection · experimental, no installation</option></select></label>}
         <label className="toggle"><input type="checkbox" checked={transitionTone} onChange={(e) => onTransitionTone(e.target.checked)} /> Test tone on map changes</label>
         <button className="link-button" type="button" onClick={() => setShowManual(!showManual)}>{showManual ? 'Hide manual input' : 'Enter a map manually'}</button>
         {showManual && <form onSubmit={submitManual} className="capture-manual-form">

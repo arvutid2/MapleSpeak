@@ -1,0 +1,22 @@
+{
+  "applicationCheckpoint": "61e4c34",
+  "nativeCheckpoint": "0c7c80a",
+  "nativeTrackedSourceDiff": "",
+  "binaries": [
+    {
+      "file": "mapleocr.exe",
+      "before": "9f4349413c8e3b550414f28643e4cbe42c2a78b6c60229f1953a94577824ed57",
+      "after": "9f4349413c8e3b550414f28643e4cbe42c2a78b6c60229f1953a94577824ed57"
+    },
+    {
+      "file": "mapleocr-overlay.exe",
+      "before": "194257e6ad2e3200cc845f126857a1f83d614b1cfba252a8558a20c1b3f2e09b",
+      "after": "194257e6ad2e3200cc845f126857a1f83d614b1cfba252a8558a20c1b3f2e09b"
+    }
+  ],
+  "checkedCalibrationAndPreferencesFiles": 45,
+  "differences": [
+    "overlay.toml"
+  ],
+  "note": "Only the running overlay window preference minimized changed. Recognition calibration/layout/templates are unchanged."
+}

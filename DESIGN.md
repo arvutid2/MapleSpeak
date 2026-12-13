@@ -31,6 +31,11 @@ colors:
   error-surface: "#fff0e8"
   success-text: "#305931"
   success-surface: "#eff8e6"
+  audio-on-surface: "#e4f3e7"
+  audio-on-border: "#83b894"
+  audio-off-text: "#963326"
+  audio-off-surface: "#fcebea"
+  audio-off-border: "#d6a09a"
 typography:
   headline:
     fontFamily: "Nunito, sans-serif"
@@ -297,7 +302,7 @@ Buttons are compact and friendly, with heavy labels and small icon gaps. Standar
 
 Primary actions use forest green with white text and deepen on hover. Secondary actions use a pale green surface. Subtle controls have transparent surfaces and borders. The header's sign-in/account action uses a muted blue surface and light text. Leaving voice uses a warm pale surface with brown-red text and border. Neutral and secondary buttons share the pale neutral hover treatment in the source.
 
-All buttons dim to 0.48 opacity and use a not-allowed cursor when disabled. Hover rules exclude disabled controls. Background and shadow transitions last 0.16s with ease timing; there is no distinct global `:active` style. Reduced-motion preference removes transitions, animations, and smooth scrolling.
+All buttons dim to 0.48 opacity and use a not-allowed cursor when disabled. Hover rules exclude disabled controls. Background and shadow transitions last 0.16s; a press moves a web button down 1px with a small inset shadow (100ms). Native buttons use the same 1px depressed treatment while the pointer is held, clearing on release/cancel. Reduced-motion preference removes transitions, animations, and smooth scrolling.
 
 ### Inputs / Fields
 
@@ -325,7 +330,7 @@ Per-person actions use native `details`/`summary` disclosures with accessible na
 
 ### Voice controls and status
 
-The voice panel explicitly names disconnected, connecting, reconnecting, and connected states. Joining starts with the microphone muted. Its large join/leave control changes wording, icon, and color with state. Mic and deafen controls expose `aria-pressed`; mic pressed means the microphone is on, while deafen pressed means audio is deafened. Both are disabled until connected.
+The voice panel explicitly names disconnected, connecting, reconnecting, and connected states. Joining starts with the microphone muted. Both overlays receive the controller's joining state before RTC finishes. The native Join voice action sits beside the local character name and changes immediately to Joining… with duplicate submissions disabled. Mic and sound controls show their current state: Muted is red with a crossed icon; Unmuted is green with an uncrossed icon. On the web `aria-pressed` means muted for both toggles, while accessible names/tooltips describe the action. Both controls are disabled until connected. Visited Map Voice rooms are not listed as saved private rooms; Party/Guild lists remain unchanged.
 
 On the Map page, Voice status uses large stacked icon-and-text microphone/deafen tiles, a separate connection label, and a compact join/leave action. The player list lives in the left Map panel and reports the actual voice participant count; disconnected states show a compact explanatory empty state rather than invented people. Quick actions uses three equal tiles. Your info retains a compact definition list and the invitation form remains a separate panel.
 
@@ -337,7 +342,7 @@ The blue title strip contains the maple mark, title, connection dot and separate
 
 ### Notices, empty states, and accessibility
 
-Success and error messages use explicit text, an icon, and a named dismissal control. The feedback region uses `aria-live="polite"`; errors also use `role="alert"`. Empty states explain the next action instead of presenting blank panels. Profile editing and creation forms are inline sections, not custom focus-trapping overlays.
+Success and error messages use explicit text, an icon, and a named dismissal control. Success notices dismiss automatically after four seconds; actionable errors remain dismissible by the user. The feedback region uses `aria-live="polite"`; errors also use `role="alert"`. Empty states explain the next action instead of presenting blank panels. Profile editing and creation forms are inline sections, not custom focus-trapping overlays.
 
 Browser-native buttons, forms, labels, ranges, and disclosures provide the web keyboard foundation. Web buttons, links, inputs, selects, and summary elements share visible keyboard focus. Some supplementary controls are smaller than 44px; the implemented compact sizes are recorded above, and this document does not imply a universal 44px target policy. Historical detector or Axe results do not certify the revised page or the custom-painted native overlay; current accessibility claims must be tied to fresh, scoped evidence.
 

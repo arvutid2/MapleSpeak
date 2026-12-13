@@ -1,0 +1,32 @@
+[package]
+name = "mapleocr-recog"
+description = "Recognizer tiers for mpl-ocr behind a common Recognizer trait"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+mapleocr-imgproc.workspace = true
+mapleocr-semantic.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[target.'cfg(windows)'.dependencies.windows]
+workspace = true
+features = [
+    "Foundation",
+    "Foundation_Collections",
+    "Globalization",
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Graphics_Imaging",
+    "Media_Ocr",
+    "Security_Cryptography",
+    "Storage_Streams",
+    "Win32_System_WinRT",
+]
+
+[lints]
+workspace = true

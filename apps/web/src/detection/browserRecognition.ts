@@ -1,0 +1,221 @@
+import { matchMapName } from '../mapDictionary';
+import { WasmDetector, type PixelResult, type PixelReading } from './wasmDetector';
+import type { Worker } from 'tesseract.js';
+export interface BrowserObservation {
+  map: string | null;
+  region: string;
+  character: string | null;
+  job: string | null;
+  rawMap: string;
+  rawCharacter: string;
+  mapConfidence: number;
+  characterConfidence: number;
+  mapReason: string;
+  characterReason: string;
+  localization: Omit<PixelResult, 'readings'>;
+  ocrMs: number;
+  totalMs: number;
+  memoryBytes: number;
+  mapHash: string;
+  characterHash: string;
+  settleFrames: number;
+  engine: string;
+}
+// Name syntax never establishes ownership. The existing account association
+// still requires user confirmation and grants no permissions from this label.
+const JOBS = new Set([
+  'assassin',
+  'thief',
+  'rogue',
+  'magician',
+  'beginner',
+  'warrior',
+  'fighter',
+  'page',
+  'spearman',
+  'bowman',
+  'archer',
+  'hunter',
+  'crossbowman',
+  'cleric',
+  'wizard',
+  'bandit',
+  'pirate',
+  'brawler',
+  'gunslinger',
+]);
+export async function createBrowserOcr() {
+  const { createWorker, OEM } = await import('tesseract.js');
+  return createWorker('eng', OEM.LSTM_ONLY, {
+    workerPath: location.origin + '/browser-detector/worker.min.js',
+    corePath: location.origin + '/browser-detector',
+    langPath: location.origin + '/browser-detector',
+    gzip: false,
+    workerBlobURL: false,
+    logger: () => {},
+  });
+}
+export class BrowserRecognition {
+  private ocr: Worker | null = null;
+  private readonly cache = new Map<string, { text: string; confidence: number }>();
+  private readonly fallbackAt = new Map<'map' | 'character', number>();
+  private readonly fallbackResult = new Map<'map' | 'character', { text: string; confidence: number }>();
+  private constructor(
+    private readonly core: WasmDetector,
+    private readonly backend: 'hybrid' | 'bitmap' | 'tesseract',
+  ) {}
+  static async create(backend: 'hybrid' | 'bitmap' | 'tesseract' = 'hybrid') {
+    return new BrowserRecognition(await WasmDetector.create(), backend);
+  }
+  async stop() {
+    await this.ocr?.terminate();
+    this.ocr = null;
+    this.cache.clear();
+    this.fallbackAt.clear();
+    this.fallbackResult.clear();
+  }
+  private async read(field: PixelReading, kind: 'map' | 'character', force = false) {
+    if (!field.hash) return { text: '', confidence: 0, engine: 'none' };
+    const key = kind + field.hash;
+    const cached = this.cache.get(key);
+    if (cached) return { ...cached, engine: 'cache' };
+    const useTesseract =
+      this.backend === 'tesseract' ||
+      (this.backend === 'hybrid' &&
+        (field.text.includes('?') ||
+          field.confidence < 0.85 ||
+          (kind === 'map' && !this.map(field.text).candidate)));
+    let result = { text: field.text, confidence: field.confidence, engine: 'wasm-glyph' };
+    if (useTesseract && field.prepared) {
+      // Character text is normally unchanged for the whole capture session,
+      // while a high-resolution crop can still hash differently due to game
+      // compositing. Do not let repeated Tesseract fallbacks serialize every
+      // frame and delay map delivery. A new crop is still retried shortly
+      // afterwards, and the existing confidence/validation gate remains in
+      // force.
+      const now = performance.now();
+      const previousAt = this.fallbackAt.get(kind);
+      const previous = this.fallbackResult.get(kind);
+      if (kind === 'character' && previous && previousAt !== undefined && now - previousAt < 750)
+        return { ...previous, engine: 'tesseract-throttled' };
+      const p = field.prepared;
+      const canvas = new OffscreenCanvas(p.width, p.height);
+      canvas
+        .getContext('2d')!
+        .putImageData(new ImageData(new Uint8ClampedArray(p.rgba), p.width, p.height), 0, 0);
+      const image = await canvas.convertToBlob({ type: 'image/png' });
+      this.ocr ??= await createBrowserOcr();
+      const recognizePass = async (psm: '6' | '7' | '13') => {
+        await this.ocr!.setParameters({
+          tessedit_pageseg_mode: psm as import('tesseract.js').PSM,
+          tessedit_char_whitelist:
+            kind === 'character'
+              ? 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-'
+              : "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 .,&'()<>-:",
+          preserve_interword_spaces: '1',
+          user_defined_dpi: '150',
+        });
+        const r = await this.ocr!.recognize(image);
+        return { text: r.data.text.trim(), confidence: r.data.confidence / 100 };
+      };
+      const primary = await recognizePass(kind === 'character' ? '7' : '6');
+      if (kind === 'character' && primary.confidence < 0.85) {
+        // The Maple bitmap matcher deliberately leaves uncertain glyphs as
+        // `?`.  At 1440p Tesseract PSM 7 can split the HUD label into
+        // `mMasterFaint`, while the sparse single-line PSM 13 pass returns the
+        // complete glyph sequence with low confidence.  Accept that alternate
+        // only when it agrees with every non-unknown bitmap glyph; this is a
+        // dual-engine agreement, not a blanket confidence relaxation.
+        const alternate = await recognizePass('13');
+        if (characterShapeAgrees(field.text, alternate.text)) {
+          result = { text: alternate.text, confidence: 0.9, engine: 'tesseract-dual-agreement' };
+        } else {
+          result = { text: primary.text, confidence: primary.confidence, engine: 'tesseract-wasm' };
+        }
+      } else {
+        result = { text: primary.text, confidence: primary.confidence, engine: 'tesseract-wasm' };
+      }
+      this.fallbackAt.set(kind, performance.now());
+      this.fallbackResult.set(kind, { text: result.text, confidence: result.confidence });
+    }
+    this.cache.set(key, result);
+    if (this.cache.size > 128) this.cache.delete(this.cache.keys().next().value!);
+    return result;
+  }
+  private map(raw: string) {
+    const parsed = this.core.parseMap(raw);
+    const region = parsed?.region ?? '',
+      name = parsed?.name ?? '';
+    if (!region || !name)
+      return {
+        candidate: null,
+        region,
+        exact: false,
+        reason: 'Structured region and complete map title are required.',
+      };
+    const match = matchMapName(name);
+    return { candidate: match.name, region, exact: match.similarity === 1, reason: match.reason };
+  }
+  async recognize(image: ImageData, force = false): Promise<BrowserObservation> {
+    const t = performance.now();
+    const pixel = this.core.detect(image, force);
+    const localizedAt = performance.now();
+    const map = await this.read(pixel.readings.map_name, 'map');
+    const character = await this.read(pixel.readings.character_name, 'character');
+    const parsed = this.map(map.text);
+    const normalized = character.text.trim();
+    const characterValid =
+      pixel.hudVerified &&
+      /^[A-Za-z0-9_-]{2,24}$/.test(normalized) &&
+      !JOBS.has(normalized.toLowerCase()) &&
+      character.confidence >= 0.85;
+    // Dictionary-exact, fully localized structured labels enter the same
+    // multi-frame gate as native unchecked-confidence maps. Fuzzy OCR still
+    // requires recognition quality; no blanket confidence threshold is lowered.
+    const mapValid =
+      pixel.localized && !!parsed.candidate && (parsed.exact || map.confidence >= 0.8);
+    const { readings, ...localization } = pixel;
+    return {
+      map: mapValid ? parsed.candidate : null,
+      region: parsed.region,
+      character: characterValid ? normalized : null,
+      job: readings.job.text || null,
+      rawMap: map.text,
+      rawCharacter: character.text,
+      mapConfidence: map.confidence,
+      characterConfidence: character.confidence,
+      mapReason: mapValid
+        ? parsed.reason
+        : !pixel.localized
+          ? 'Minimap localization failed.'
+          : parsed.reason + '; OCR confidence ' + map.confidence,
+      characterReason: characterValid
+        ? character.engine === 'tesseract-dual-agreement'
+          ? 'Verified bottom-HUD geometry; bitmap and sparse Tesseract glyphs agree.'
+          : 'Verified bottom-HUD geometry and character syntax.'
+        : 'HUD localization, complete name or recognition quality not verified.',
+      localization,
+      ocrMs: performance.now() - localizedAt,
+      totalMs: performance.now() - t,
+      memoryBytes: this.core.memoryBytes,
+      mapHash: readings.map_name.hash,
+      characterHash: readings.character_name.hash,
+      settleFrames: readings.map_name.settleFrames ?? 2,
+      engine: map.engine,
+    };
+  }
+}
+
+export function characterShapeAgrees(bitmapText: string, ocrText: string) {
+  const bitmap = bitmapText.replace(/[^A-Za-z0-9?]/g, '');
+  const ocr = ocrText.replace(/[^A-Za-z0-9]/g, '');
+  if (bitmap.length < 2 || ocr.length < 2 || bitmap.length !== ocr.length) return false;
+  let known = 0;
+  let matches = 0;
+  for (let i = 0; i < bitmap.length; i += 1) {
+    if (bitmap[i] === '?') continue;
+    known += 1;
+    if (bitmap[i].toLowerCase() === ocr[i].toLowerCase()) matches += 1;
+  }
+  return known >= 4 && matches === known && known / bitmap.length >= 0.65;
+}

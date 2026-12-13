@@ -1,0 +1,45 @@
+{
+  "source": "Real getDisplayMedia of a browser tab replaying existing real MapleStory frames; not live gameplay.",
+  "sequence": [
+    {
+      "map": "Henesys",
+      "confirmedAfterMs": 839
+    },
+    {
+      "map": "Excavation Site III",
+      "confirmedAfterMs": 2359
+    },
+    {
+      "map": "Henesys",
+      "confirmedAfterMs": 3344
+    }
+  ],
+  "diagnostics": "Select your World and Channel\nWorld\nSelect world\nWindia\nZenith\nChannel\nSelect channel\nCH 1\nCH 2\nCH 3\nCH 4\nCH 5\nCH 6\nCH 7\nCH 8\nCH 9\nCH 10\nCH 11\nCH 12\nCH 13\nCH 14\nCH 15\nCH 16\nCH 17\nCH 18\nCH 19\nCH 20\nCH 21\nCH 22\nCH 23\nCH 24\nCH 25\nCH 26\nCH 27\nCH 28\nCH 29\nCH 30\nCH 31\nCH 32\nCH 33\nCH 34\nCH 35\nCH 36\nCH 37\nCH 38\nCH 39\nCH 40\nApply\n\nChoose your current world and channel. Map Voice connects players with the same location.\n\nMap detected\nHenesys\n\nVictoria Road\n\n0 online\nStop detection\nLocal detection works without signing in.\nDetection settings\n\nOnly the game window is read locally. Your screen is never streamed.\n\nDetection mode\nNative Detection · Windows companion\nBrowser Detection · experimental, no installation\nTest tone on map changes\nEnter a map manually\nDeveloper OCR diagnostics",
+  "errors": [],
+  "sockets": [
+    "ws://127.0.0.1:5173/"
+  ],
+  "posts": [],
+  "pip": "Maple Voice\nHenesys\n\ndisconnected · · CH · 0 in voice\n\nCharacter unconfirmed\n\nUnmute\nDeafen\nJoin Map Voice",
+  "resourceSamples": {
+    "before": {
+      "workingSetBytes": 712331264,
+      "privateBytes": 523603968,
+      "cpuSeconds": 3.343351,
+      "wall": 1496.2481
+    },
+    "active": {
+      "workingSetBytes": 943161344,
+      "privateBytes": 688865280,
+      "cpuSeconds": 7.059663000000001,
+      "wall": 10274.3676
+    },
+    "stopped": {
+      "workingSetBytes": 844476416,
+      "privateBytes": 572981248,
+      "cpuSeconds": 7.656329,
+      "wall": 13323.491
+    },
+    "note": "Whole isolated Chromium process tree; working sets can double-count shared pages. Short replay includes startup, fixture animation and PiP. Not a steady-gameplay estimate."
+  }
+}

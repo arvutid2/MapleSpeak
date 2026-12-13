@@ -1,0 +1,22 @@
+{
+  "nativeCheckpoint": "0c7c80a",
+  "files": {
+    "crates/mapleocr-imgproc/src/gray.rs": "be0a31f2648a891734b26dd6d79246e975ca93dedf896f7c51edf9e0f18be6f6",
+    "crates/mapleocr-imgproc/src/io.rs": "ea3e3df9c14328ae581d586639f7d0d30abe484383d84f38cdbf3cabb528cc10",
+    "crates/mapleocr-imgproc/src/lib.rs": "a92bad6f747b0e9d13a2d134c5f02f5736c43197420787bef41d3cf7ea61e062",
+    "crates/mapleocr-imgproc/src/native.rs": "d3490cb112654312baf7b021568d032fbda2d44b5a7509d8fe444d81f50e050d",
+    "crates/mapleocr-imgproc/src/search.rs": "889d352c2338078849778e765bd7fcebf742c8530470c50fad27db4cc5be9747",
+    "crates/mapleocr-layout/src/default_layout.yaml": "91106a12327d4ee1f332d2dc8573106ffd3cad5f323d93bf78d45008713c6bbd",
+    "crates/mapleocr-layout/src/lib.rs": "a6ee4a49985f20b94345e826777189a033210cc825f2de557a549270f60d81ed",
+    "crates/mapleocr-recog/src/glyph.rs": "6d454576df80b57c2ea85c6240cc433f706bb4143d787ff17dc8b0a68798e558",
+    "crates/mapleocr-recog/src/lib.rs": "9ac8001fd8f4c6454873305c2e6c857e765804a76b91e00e27483256e4c94391",
+    "crates/mapleocr-recog/src/preprocess.rs": "051eaa5197d0205fe5c8b416f79ef37ccac8fa2c2f091ab0cd9f43cc424833cf",
+    "crates/mapleocr-recog/src/winocr.rs": "1c5ef95a79c6ccd7eb47ef87557b0aef621af2c7b23bc75a3364c848cde30ee1",
+    "crates/mapleocr-semantic/src/lib.rs": "e44613c4e95e15cf4418623bcba674e713e6efb835ebc50ee1a7a258b32c5777",
+    "crates/mapleocr-core/src/runtime.rs": "07e02390b61882cb4bd013a6589469a08c0135482dc15b32f43e22eb5b4b66f4"
+  },
+  "adaptations": [
+    "imgproc/search.rs: OS scoped threads execute serially inside the browser Worker; NCC arithmetic and thresholds unchanged",
+    "runtime.rs: only platform-independent minimap geometry functions extracted, byte-for-byte"
+  ]
+}

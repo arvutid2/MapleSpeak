@@ -46,11 +46,14 @@ import { temporaryAccountName } from '@maple-voice/shared';
 import { VoiceEngine, type VoiceSnapshot } from '@maple-voice/voice-engine';
 import { api, initialize, openOverlay, supabase } from './api';
 import { signInWithGoogle, signOut, watchAuthSession } from './authSession';
-import { GameCaptureDetector } from './gameDetection';
+import { DetectionSession } from './detection/DetectionSession';
+import type { DetectionMode } from './detection/DetectionProvider';
+import { useMapPresentation } from './detection/useMapPresentation';
+import { BrowserOverlayContent, useBrowserOverlay } from './detection/BrowserOverlay';
 import { MapCapturePanel } from './MapCapturePanel';
 import { CharacterIdentityPanel } from './CharacterIdentityPanel';
 import { useCharacterIdentity } from './useCharacterIdentity';
-import { VoiceSessionController, confirmedMapScope, type VoiceSessionState } from './voiceSession';
+import { VoiceSessionController, confirmedMapScope, stableMapScope, type VoiceSessionState } from './voiceSession';
 import { MapleLeaf } from './MapleLeaf';
 import { displayMapChannel, normalizeMapChannel, selectedMapWorld, selectedMapChannel } from './mapVoice';
 
@@ -170,6 +173,11 @@ export function App() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(''), 4000);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
   const [results, setResults] = useState<Person[] | null>(null);
   const [friendTab, setFriendTab] = useState<'all' | 'requests' | 'add'>('all');
   const [showProfile, setShowProfile] = useState(false);
@@ -220,11 +228,20 @@ export function App() {
   const [mapTransitionTone, setMapTransitionTone] = useState(
     () => localStorage.getItem(MAP_TEST_TONE_STORAGE_KEY) === 'true',
   );
-  const detector = useRef<GameCaptureDetector | null>(null);
+  const [detectionMode,setDetectionMode]=useState<DetectionMode>(()=>localStorage.getItem('maple-detection-mode')==='browser'?'browser':'native');
+  const detector = useRef<DetectionSession | null>(null);
+  const browserOverlay=useBrowserOverlay();
+  const selectDetectionProvider=(next:DetectionMode)=>{
+    const active=mapLocation.nativeConnection==='connected'||mapLocation.captureConnection==='connected'||mapLocation.status==='capturing';
+    setDetectionMode(next);localStorage.setItem('maple-detection-mode',next);
+    void detector.current?.select(next,active).catch(fail);
+  };
   const activeCharacter = state?.characterIdentity?.active ?? null;
   const activeCharacterKey = JSON.stringify(activeCharacter);
   const characterUpdates = useRef(Promise.resolve());
   const lastToneMap = useRef<string | null>(null);
+  const lastConfirmedMapScope = useRef<ReturnType<typeof confirmedMapScope>>(null);
+  const mapPresentation = useMapPresentation(mapLocation);
   const toneContext = useRef<AudioContext | null>(null);
   const activeRoom = useRef<string | null>(null);
   const overlaySocket = useRef<WebSocket | null>(null);
@@ -334,7 +351,7 @@ export function App() {
       setVoiceRoom(next.room);
       if (next.error) setError(next.error);
     });
-    detector.current = new GameCaptureDetector();
+    detector.current = new DetectionSession(detectionMode);
     const unsubDetector = detector.current.subscribe(setMapLocation);
     return () => {
       mounted.current = false;
@@ -353,6 +370,17 @@ export function App() {
     localStorage.setItem('maple-map-auto-join', String(mapAutoJoin));
     localStorage.setItem(MAP_TEST_TONE_STORAGE_KEY, String(mapTransitionTone));
   }, [mapWorld, mapChannel, mapAutoJoin, mapTransitionTone]);
+  const joinableMapScope = useMemo(
+    () => stableMapScope(mapLocation, mapWorld, mapChannel, lastConfirmedMapScope.current),
+    [mapLocation.mapName, mapLocation.mapState, mapLocation.nativeConnection, mapLocation.captureConnection, mapLocation.detectionProvider, mapWorld, mapChannel],
+  );
+  useEffect(() => {
+    const confirmed = confirmedMapScope(mapLocation, mapWorld, mapChannel);
+    if (confirmed) lastConfirmedMapScope.current = confirmed;
+    if (mapLocation.nativeConnection === 'disconnected' && mapLocation.captureConnection === 'disconnected') {
+      lastConfirmedMapScope.current = null;
+    }
+  }, [mapLocation.mapName, mapLocation.mapState, mapLocation.status, mapLocation.nativeConnection, mapLocation.captureConnection, mapWorld, mapChannel]);
   useEffect(() => {
     if (!mapTransitionTone || mapLocation.status !== 'confirmed' || !mapLocation.mapName) return;
     const mapName = mapLocation.mapName.trim().toLowerCase();
@@ -362,8 +390,8 @@ export function App() {
     playMapTestTone(firstConfirmedMap ? 880 : 660);
   }, [mapLocation.mapName, mapLocation.status, mapTransitionTone, playMapTestTone]);
   useEffect(() => {
-    sessionController.current!.updateMap(signedIn && mapAutoJoin ? confirmedMapScope(mapLocation, mapWorld, mapChannel) : null);
-  }, [signedIn, mapAutoJoin, mapLocation.mapName, mapLocation.mapState, mapLocation.status, mapLocation.diagnostics?.nativeMapValue, mapWorld, mapChannel]);
+    sessionController.current!.updateMap(signedIn && mapAutoJoin ? joinableMapScope : null);
+  }, [signedIn, mapAutoJoin, joinableMapScope]);
   useEffect(() => {
     const id = outgoingCall.current;
     if (!id) return;
@@ -526,7 +554,7 @@ export function App() {
     void refresh().catch(() => {});
   }
   async function joinMapVoice() {
-    const scope = confirmedMapScope(mapLocation, mapWorld, mapChannel);
+    const scope = joinableMapScope;
     if (!scope) throw new Error('Confirm a map and choose World and Channel before joining Map Voice.');
     ++voiceAction.current;
     const oldCall = outgoingCall.current; outgoingCall.current = null; setRingingCall(null);
@@ -685,23 +713,30 @@ export function App() {
   }
   const active = modes.find((m) => m.id === mode)!;
   const shownRooms =
-    state?.rooms.filter((r) => r.kind === (mode === 'friends' ? 'call' : mode)) ?? [];
+    mode === 'map' ? [] : state?.rooms.filter((r) => r.kind === (mode === 'friends' ? 'call' : mode)) ?? [];
   const waiting = state?.requests.filter((r) => r.recipient === state.me.id).length ?? 0;
   const chosen = state?.rooms.find((r) => r.id === selected) ?? null;
   const manage = details?.room.role === 'owner' || details?.room.role === 'moderator';
 
   const overlayPayload = useMemo(() => ({
+    mapName: mapPresentation.name,
+    mapRegion: mapPresentation.region || null,
+    mapTitle: mapPresentation.title,
+    detectionProvider: detectionMode,
+    detectionConnected: mapPresentation.active,
     signedIn,
     tab: overlayTab,
     meId: state?.me.id ?? null,
-    mapName: mapLocation.mapName,
-    mapStatus: mapLocation.mapState ?? mapLocation.status,
-    characterName: activeCharacter?.name ?? null,
+    mapStatus: mapPresentation.state,
+    characterName: activeCharacter?.name ?? (!signedIn ? mapLocation.characterName : null),
     characterDetection: state?.characterIdentity?.detection ?? 'unavailable',
     world: mapWorld.trim(),
     channel: displayMapChannel(mapChannel),
     nativeConnection: mapLocation.nativeConnection ?? 'disconnected',
-    voiceStatus: voice.status,
+    voiceStatus: voiceSession.transitioning ? 'connecting' : voice.status,
+    voiceTransitioning: voiceSession.transitioning,
+    voiceJoinable: Boolean(signedIn && config?.voiceConfigured && joinableMapScope && !voiceSession.transitioning),
+    voiceError: voiceSession.error,
     micMuted: voice.micMuted,
     deafened: voice.deafened,
     voiceRoom: voiceRoom
@@ -715,9 +750,11 @@ export function App() {
     rooms: state?.rooms ?? [],
     friends: state?.friends ?? [],
     calls: state?.calls ?? [],
-  }), [mapChannel, activeCharacter?.name, mapLocation.mapName, mapLocation.mapState, mapLocation.nativeConnection, mapLocation.status, mapWorld, muted, personVolumes, overlayTab, signedIn, state, voice.deafened, voice.micMuted, voice.people, voice.status, voiceRoom]);
+    }), [mapChannel, activeCharacter?.name, mapLocation.characterName, mapPresentation.name, mapPresentation.region, mapPresentation.title, mapPresentation.state, mapPresentation.active, detectionMode, mapLocation.nativeConnection, mapWorld, muted, personVolumes, overlayTab, signedIn, state, voice.deafened, voice.micMuted, voice.people, voice.status, voiceRoom, voiceSession.transitioning, voiceSession.error, config?.voiceConfigured, joinableMapScope]);
   const overlayPayloadRef = useRef(overlayPayload);
   overlayPayloadRef.current = overlayPayload;
+  const overlayCommandRef = useRef(handleOverlayCommand);
+  overlayCommandRef.current = handleOverlayCommand;
   const sendOverlayState = useCallback(() => {
     const socket = overlaySocket.current;
     if (!socket || socket.readyState !== WebSocket.OPEN) return;
@@ -725,6 +762,10 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    // The native overlay is a presentation client, not an OCR provider.  It
+    // can therefore render Browser-mode state through the same loopback bridge
+    // without starting a second capture/OCR session.  Keeping this bridge
+    // active for both providers is what makes the two modes share one overlay.
     let stopped = false;
     const connect = () => {
       if (stopped || typeof WebSocket === 'undefined') return;
@@ -734,7 +775,7 @@ export function App() {
       socket.onmessage = (event) => {
         try {
           const value = JSON.parse(String(event.data)) as { type?: string; command?: string; tab?: Mode; roomId?: string; personId?: string; value?: number };
-          if (value.type === 'command') void handleOverlayCommand(value);
+          if (value.type === 'command') void overlayCommandRef.current(value);
         } catch {
           // A malformed local overlay message must never affect the website.
         }
@@ -753,11 +794,12 @@ export function App() {
       overlaySocket.current?.close();
       overlaySocket.current = null;
     };
-  }, [handleOverlayCommand]);
+  }, [sendOverlayState]);
 
   useEffect(() => {
     sendOverlayState();
   }, [sendOverlayState, overlayPayload]);
+
 
   const voicePeoplePanel = (
                   <div className="voice-people">
@@ -779,6 +821,7 @@ export function App() {
                         {p.id === state?.me.id ? (
                           <span
                             role="img"
+                            className={`voice-person-mic ${p.muted ? 'is-muted' : 'is-unmuted'}`}
                             aria-label={
                               p.muted ? 'Your microphone is muted' : 'Your microphone is on'
                             }
@@ -831,6 +874,7 @@ export function App() {
 
   return (
     <div className={'app-shell ' + (mode === 'map' ? 'map-page' : '')}>
+      {browserOverlay.render(<BrowserOverlayContent location={mapLocation} presentation={mapPresentation} world={mapWorld} channel={mapChannel} signedIn={signedIn} activeCharacter={activeCharacter?.name ?? mapLocation.characterName} voice={voice} voiceRoom={voiceRoom} friends={state?.friends} rooms={state?.rooms} tab={overlayTab} onTab={setOverlayTab} onToggleMic={() => void engine.setMicrophone(voice.micMuted)} onToggleDeafen={() => engine.setDeafened(!voice.deafened)} onJoinMap={() => void run(joinMapVoice)} onLeave={() => void leaveVoice()} joinable={Boolean(joinableMapScope)} joining={voiceSession.transitioning} />)}
       <header className="topbar">
         <a className="brand" href="/" aria-label="Maple Voice home">
           <span className="brand-leaf">
@@ -968,8 +1012,10 @@ export function App() {
                 <>
                   {mode === 'map' && (
                     <MapCapturePanel
+                      provider={detectionMode} onProvider={selectDetectionProvider}
                       signedIn={false}
                       location={mapLocation}
+                      presentation={mapPresentation}
                       world={mapWorld}
                       channel={mapChannel}
                       autoJoin={mapAutoJoin}
@@ -1054,7 +1100,9 @@ export function App() {
                   {mode === 'map' && (
                     <MapCapturePanel
                       signedIn={signedIn}
+                      provider={detectionMode} onProvider={selectDetectionProvider}
                       location={mapLocation}
+                      presentation={mapPresentation}
                       world={mapWorld}
                       channel={mapChannel}
                       autoJoin={mapAutoJoin}
@@ -1588,7 +1636,30 @@ export function App() {
                 <h2>
                   <Headphones size={23} /> Voice status
                 </h2>
-                <button type="button" className="compact secondary" disabled={busy || !config} onClick={() => void run(openOverlay, 'Overlay opened.')}><AppWindow size={16} /> Open overlay</button>
+                <button
+                  type="button"
+                  className="compact secondary"
+                  disabled={busy || !config}
+                  title={detectionMode === 'browser'
+                    ? 'Opens the same native overlay when the Windows companion is running; otherwise uses the browser overlay when supported.'
+                    : 'Open the native Maple Voice overlay.'}
+                  onClick={() => void run(async () => {
+                    try {
+                      await openOverlay();
+                    } catch (error) {
+                      // Browser detection does not need the native companion,
+                      // but the exact native overlay is still preferable. Use
+                      // Document PiP only when the companion is unavailable.
+                      if (detectionMode === 'browser' && browserOverlay.supported) {
+                        await browserOverlay.open();
+                        return;
+                      }
+                      throw error;
+                    }
+                  }, 'Overlay opened.')}
+                >
+                  <AppWindow size={16} /> Open overlay
+                </button>
                 <span className={`connection ${voice.status === 'connected' ? 'connected' : ''}`}>
                   <span />
                   {voiceSession.transitioning ? 'Connecting…' : voice.status === 'connected'
@@ -1625,7 +1696,7 @@ export function App() {
               )}
               <button
                 className={voice.status === 'disconnected' ? 'primary join-voice' : 'leave-voice'}
-                disabled={busy || !signedIn || !config?.voiceConfigured || (voice.status === 'disconnected' && !voiceSession.transitioning && !ringingCall && (mode === 'map' ? !confirmedMapScope(mapLocation, mapWorld, mapChannel) : !chosen || (chosen.kind === 'call' && !state?.calls?.some((call) => call.id === chosen.id && call.state === 'accepted'))))}
+                disabled={busy || !signedIn || !config?.voiceConfigured || (voice.status === 'disconnected' && !voiceSession.transitioning && !ringingCall && (mode === 'map' ? !joinableMapScope : !chosen || (chosen.kind === 'call' && !state?.calls?.some((call) => call.id === chosen.id && call.state === 'accepted'))))}
                 onClick={() =>
                   void run(async () => {
                     if (ringingCall || voiceSession.transitioning) await leaveVoice();
@@ -1646,23 +1717,29 @@ export function App() {
                 )}
               </button>
               {voiceRoom && !voiceSession.transitioning && mode !== 'map' && chosen && chosen.id !== voiceRoom.id && chosen.kind !== 'call' && <button className="primary compact" disabled={busy} onClick={() => void run(() => joinVoice(chosen))}>Join {chosen.kind} voice</button>}
-              {voiceRoom && !voiceSession.transitioning && mode === 'map' && voiceRoom.kind !== 'map' && confirmedMapScope(mapLocation,mapWorld,mapChannel) && <button className="primary compact" disabled={busy} onClick={() => void run(joinMapVoice)}>Join Map Voice</button>}
+              {voiceRoom && !voiceSession.transitioning && mode === 'map' && voiceRoom.kind !== 'map' && joinableMapScope && <button className="primary compact" disabled={busy} onClick={() => void run(joinMapVoice)}>Join Map Voice</button>}
               <div className="voice-controls">
                 <button
                   disabled={voice.status !== 'connected'}
-                  aria-pressed={!voice.micMuted}
+                  className={`audio-toggle ${voice.micMuted ? 'is-muted' : 'is-unmuted'}`}
+                  aria-pressed={voice.micMuted}
+                  aria-label={voice.micMuted ? 'Unmute mic' : 'Mute mic'}
+                  title={voice.micMuted ? 'Click to unmute your microphone' : 'Click to mute your microphone'}
                   onClick={() => void run(() => engine.setMicrophone(voice.micMuted))}
                 >
                   {voice.micMuted ? <MicOff size={18} /> : <Mic size={18} />}{' '}
-                  {voice.micMuted ? 'Unmute mic' : 'Mute mic'}
+                  {voice.micMuted ? 'Mic muted' : 'Mic unmuted'}
                 </button>
                 <button
                   disabled={voice.status !== 'connected'}
+                  className={`audio-toggle ${voice.deafened ? 'is-muted' : 'is-unmuted'}`}
                   aria-pressed={voice.deafened}
+                  aria-label={voice.deafened ? 'Undeafen' : 'Deafen'}
+                  title={voice.deafened ? 'Click to turn sound on' : 'Click to mute sound'}
                   onClick={() => engine.setDeafened(!voice.deafened)}
                 >
                   {voice.deafened ? <VolumeX size={18} /> : <Headphones size={18} />}{' '}
-                  {voice.deafened ? 'Undeafen' : 'Deafen'}
+                  {voice.deafened ? 'Sound muted' : 'Sound unmuted'}
                 </button>
               </div>
               {import.meta.env.DEV && voice.status === 'connected' && voiceRoom?.kind === 'map' && (

@@ -4,6 +4,7 @@ export default defineConfig({
   root: 'apps/web',
   cacheDir: process.env.API_PROXY ? '../../node_modules/.vite-e2e' : '../../node_modules/.vite',
   plugins: [react()],
+  worker: { format: 'es' },
   server: {
     host: '127.0.0.1',
     port: 5173,

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { VoiceSessionController, confirmedMapScope } from '../apps/web/src/voiceSession';
+import { VoiceSessionController, confirmedMapScope, stableMapScope } from '../apps/web/src/voiceSession';
 import type { VoiceRoom, MapVoiceScope } from '@maple-voice/shared';
 import type { VoiceSnapshot } from '@maple-voice/voice-engine';
 const room=(id:string,kind:VoiceRoom['kind']='party'):VoiceRoom=>({id,name:id,kind,role:'member',member_count:2});
@@ -44,6 +44,14 @@ describe('one primary voice session controller',()=>{
     expect(confirmedMapScope(base,'Windia','5')?.mapName).toBe('Rocky Road II');
     expect(confirmedMapScope({...base,mapState:'pending'},'Windia','5')).toBeNull();
     expect(confirmedMapScope(base,'Windia','41')).toBeNull();expect(confirmedMapScope(base,'','5')).toBeNull();
+  });
+  it('keeps the existing map scope through a connected pending/stale OCR pause',()=>{
+    const confirmed=scope('Rocky Road II');
+    const base={...confirmed,mapState:'pending'as const,characterName:null,confidence:1,status:'uncertain'as const,observedAt:1,source:'ocr'as const,mapName:confirmed.mapName,nativeConnection:'connected'as const};
+    expect(stableMapScope(base,'Windia','5',confirmed)).toEqual(confirmed);
+    expect(stableMapScope({...base,mapState:'stale'},'Windia','5',confirmed)).toEqual(confirmed);
+    expect(stableMapScope({...base,nativeConnection:'disconnected'},'Windia','5',confirmed)).toBeNull();
+    expect(stableMapScope({...base,mapName:'Rocky Road III'},'Windia','5',confirmed)).toBeNull();
   });
   it('recovers the same call transport without sending an explicit end/leave',async()=>{
     vi.useFakeTimers();const f=fixture(),manager=new VoiceSessionController(f.engine,f.request,'tab');

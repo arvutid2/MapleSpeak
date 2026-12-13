@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const executable = process.env.MAPLE_OCR_OVERLAY_EXE
   ? resolve(process.env.MAPLE_OCR_OVERLAY_EXE)
-  : resolve(root, "external/mpl-ocr/target/release/mapleocr-overlay.exe");
+  : resolve(root, ".local/app-overlay/release/mapleocr-overlay.exe");
 
 function overlayAlreadyRunning() {
   if (process.platform !== 'win32') return false;
@@ -30,6 +30,16 @@ function overlayStartTimeMs() {
   } catch {
     return null;
   }
+}
+
+function overlayNeedsRestart() {
+  if (!overlayAlreadyRunning()) return false;
+  const started = overlayStartTimeMs();
+  if (started !== null && statSync(executable).mtimeMs > started + 1_000) return true;
+  try {
+    const activePath = execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', "(Get-Process -Name 'mapleocr-overlay' -ErrorAction SilentlyContinue | Select-Object -First 1).Path"], { encoding: 'utf8', windowsHide: true }).trim();
+    return activePath && resolve(activePath).toLowerCase() !== executable.toLowerCase();
+  } catch { return false; }
 }
 
 function stopStaleOverlay() {
@@ -68,23 +78,29 @@ if (showOnce) {
     console.error(`[overlay] executable not found: ${executable}`);
     process.exitCode = 1;
   } else if (overlayAlreadyRunning()) {
-    restoreExistingOverlay();
-    console.log('[overlay] restored the existing overlay');
+    if (overlayNeedsRestart()) {
+      stopStaleOverlay();
+      const overlay = spawn(executable, [], { cwd: root, detached: true, stdio: 'ignore', windowsHide: true, env: { ...process.env, MAPLE_VOICE_OVERLAY_APP_STATE: '1' } });
+      await new Promise((resolveStart, reject) => { overlay.once('spawn', resolveStart); overlay.once('error', reject); });
+      overlay.unref();
+      console.log('[overlay] replaced the old overlay with the app-state view');
+    } else {
+      restoreExistingOverlay();
+      console.log('[overlay] restored the existing overlay');
+    }
   } else {
-    const overlay = spawn(executable, [], { cwd: root, detached: true, stdio: 'ignore', windowsHide: true });
+    const overlay = spawn(executable, [], { cwd: root, detached: true, stdio: 'ignore', windowsHide: true, env: { ...process.env, MAPLE_VOICE_OVERLAY_APP_STATE: '1' } });
     await new Promise((resolveStart, reject) => { overlay.once('spawn', resolveStart); overlay.once('error', reject); });
     overlay.unref();
     console.log('[overlay] started the overlay');
   }
 } else if (!existsSync(executable)) {
   console.error(`[overlay] executable not found: ${executable}`);
-  console.error("[overlay] Build it once with: cargo build --release -p mapleocr-overlay --manifest-path external/mpl-ocr/Cargo.toml");
+  console.error("[overlay] Build it once with: cargo build --release --locked -p mapleocr-overlay --manifest-path external/mpl-ocr/Cargo.toml --target-dir .local/app-overlay");
   process.exitCode = 1;
 } else {
   if (overlayAlreadyRunning()) {
-    const binaryMtime = statSync(executable).mtimeMs;
-    const processStart = overlayStartTimeMs();
-    if (processStart !== null && binaryMtime > processStart + 1_000) {
+    if (overlayNeedsRestart()) {
       console.log('[overlay] existing overlay uses an older binary; restarting it');
       stopStaleOverlay();
     } else {
@@ -100,6 +116,7 @@ if (showOnce) {
     cwd: root,
     stdio: "inherit",
     windowsHide: true,
+    env: { ...process.env, MAPLE_VOICE_OVERLAY_APP_STATE: '1' },
   });
   const stopChild = () => {
     if (!child.killed) child.kill();
