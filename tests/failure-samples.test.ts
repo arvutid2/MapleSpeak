@@ -62,6 +62,16 @@ describe('bounded local failure samples', () => {
       name: 'Guild Headquarters <Harbor Registry Offices',
     });
   });
+  it('keeps adjacent Beach Roman variants distinct after sparse OCR', () => {
+    expect(matchMapName('Thicket Around the Beach Il')).toMatchObject({
+      name: 'Thicket Around the Beach II',
+      similarity: 1,
+    });
+    expect(matchMapName('Thicket Around the Beach I')).toMatchObject({
+      name: 'Thicket Around the Beach I',
+      similarity: 1,
+    });
+  });
   it('ignores brief transitions, saves persistent failures once and enforces cooldown', () => {
     const gate = new FailureCaptureGate();
     expect(gate.consider(reading(), 0)).toBe(false);

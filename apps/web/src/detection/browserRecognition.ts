@@ -191,6 +191,25 @@ export class BrowserRecognition {
         const line = await recognizePass('13');
         if (this.map(line.text).exact) result = { ...line, engine: 'tesseract-single-line' };
       }
+      if (kind === 'map' && singleLine) {
+        // The Maple bitmap atlas can merge adjacent Roman-I glyphs, turning a
+        // real `... II` into the exact-but-wrong `... I`. A sparse Tesseract
+        // pass often returns `11`/`Il`, which the existing map normalizer can
+        // resolve. Only replace the result when both candidates are in the
+        // same Roman-suffix family; unrelated map names are never substituted.
+        const current = this.map(result.text);
+        if (current.candidate && romanVariantBase(current.candidate)) {
+          const line = await recognizePass('13');
+          const alternate = this.map(line.text);
+          if (
+            alternate.exact &&
+            alternate.candidate &&
+            alternate.candidate !== current.candidate &&
+            romanVariantBase(alternate.candidate) === romanVariantBase(current.candidate)
+          )
+            result = { ...line, engine: 'tesseract-roman-variant' };
+        }
+      }
       this.fallbackAt.set(kind, performance.now());
       this.fallbackResult.set(kind, { text: result.text, confidence: result.confidence });
     }
@@ -348,6 +367,10 @@ export function literalStructuredMap(raw: string): { region: string; name: strin
         (a.similarity + a.name.split(/\s+/).length * 0.05),
   )[0];
   return best ? { region: best.region, name: best.name } : null;
+}
+
+function romanVariantBase(value: string) {
+  return value.match(/^(.*)\s+[IVX]+$/i)?.[1].trim().toLowerCase() ?? null;
 }
 
 export function characterShapeAgrees(bitmapText: string, ocrText: string) {
