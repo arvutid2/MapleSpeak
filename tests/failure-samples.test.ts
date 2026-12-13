@@ -23,7 +23,21 @@ describe('bounded local failure samples', () => {
     expect(parsed?.region).toBe('Kerning City Subway');
     expect(matchMapName(parsed!.name)).toMatchObject({ name: 'Line 1 <Area 1>', similarity: 1 });
     expect(matchMapName('Line 1 <Area')).toMatchObject({ name: null });
-    expect(literalStructuredMap('Kerning City Subway Line 1 <Area 1>')).toBeNull();
+    expect(literalStructuredMap('Kerning City Subway Line 1 <Area 1>')).toEqual({
+      region: 'Kerning City Subway',
+      name: 'Line 1 <Area 1>',
+    });
+  });
+  it('recovers a compact title when OCR drops only the separator glyph', () => {
+    expect(literalStructuredMap('Kerning City Subway Transfer Area')).toEqual({
+      region: 'Kerning City Subway',
+      name: 'Transfer Area',
+    });
+    expect(literalStructuredMap('Victoria Road Rocky Road II')).toEqual({
+      region: 'Victoria Road',
+      name: 'Rocky Road II',
+    });
+    expect(literalStructuredMap('ordinary scenery text')).toBeNull();
   });
   it('ignores brief transitions, saves persistent failures once and enforces cooldown', () => {
     const gate = new FailureCaptureGate();

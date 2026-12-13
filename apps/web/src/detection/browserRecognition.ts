@@ -288,10 +288,30 @@ export function literalStructuredMap(raw: string): { region: string; name: strin
   if (lines.length >= 2) return { region: lines[0], name: lines.slice(1).join(' ') };
   if (lines.length !== 1) return null;
   const colon = lines[0].indexOf(':');
-  if (colon < 1) return null;
-  const region = lines[0].slice(0, colon).trim(),
-    name = lines[0].slice(colon + 1).trim();
-  return region && name ? { region, name } : null;
+  if (colon >= 1) {
+    const region = lines[0].slice(0, colon).trim(),
+      name = lines[0].slice(colon + 1).trim();
+    return region && name ? { region, name } : null;
+  }
+
+  // The compact header is rendered as `Region : Map name`, but the tiny
+  // separator is frequently dropped by Tesseract (the saved live failures
+  // contained `Kerning City Subway Transfer Area`). Recover only a split
+  // whose right-hand side is an exact entry in our Maple map dictionary. This
+  // keeps arbitrary scenery text from becoming a structured map reading and
+  // never guesses a Roman/numeric suffix.
+  const words = lines[0].split(/\s+/).filter(Boolean);
+  const candidates: Array<{ region: string; name: string }> = [];
+  for (let split = 1; split < words.length; split += 1) {
+    const region = words.slice(0, split).join(' ');
+    const name = words.slice(split).join(' ');
+    const match = matchMapName(name);
+    if (region.length >= 2 && match.name && match.similarity === 1)
+      candidates.push({ region, name: match.name });
+  }
+  // Prefer the longest exact title if a title family creates more than one
+  // valid suffix; the region is the remaining left-hand text.
+  return candidates.sort((a, b) => b.name.length - a.name.length)[0] ?? null;
 }
 
 export function characterShapeAgrees(bitmapText: string, ocrText: string) {
