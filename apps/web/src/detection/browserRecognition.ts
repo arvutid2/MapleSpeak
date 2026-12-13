@@ -205,7 +205,11 @@ export class BrowserRecognition {
     const literal = literalStructuredMap(raw);
     if (literal) {
       const exact = matchMapName(literal.name);
-      if (exact.name && exact.similarity >= 0.9)
+      // A structured `Region : title` reading has already localized the two
+      // fields. Let the existing map dictionary threshold validate a unique
+      // fuzzy title (the saved Happyville frame is `Hapmywille` at 0.80),
+      // while raw OCR confidence remains reported independently.
+      if (exact.name && exact.similarity >= 0.75)
         return {
           candidate: exact.name,
           region: literal.region,

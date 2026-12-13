@@ -43,6 +43,10 @@ describe('bounded local failure samples', () => {
     });
     expect(literalStructuredMap('ordinary scenery text')).toBeNull();
   });
+  it('accepts the measured Happyville event map from the saved real frame', () => {
+    expect(matchMapName('Happyville')).toMatchObject({ name: 'Happyville', similarity: 1 });
+    expect(matchMapName('Hapmywille')).toMatchObject({ name: 'Happyville' });
+  });
   it('ignores brief transitions, saves persistent failures once and enforces cooldown', () => {
     const gate = new FailureCaptureGate();
     expect(gate.consider(reading(), 0)).toBe(false);
