@@ -1,8 +1,17 @@
 import type { BrowserObservation } from './browserRecognition';
+import {
+  defaultLocalFailureCapture,
+  writeProjectSample,
+  clearProjectSamples,
+} from './localFailureSink';
 
 export const FAILURE_SAMPLE_LIMITS = { count: 5, bytes: 20 * 1024 * 1024, ageMs: 7 * 86400000 };
 export const FAILURE_CAPTURE_KEY = 'maple-local-failure-capture';
 export const FAILURE_SAMPLES_CHANGED = 'maple-failure-samples-changed';
+export function failureCaptureEnabled() {
+  const stored = localStorage.getItem(FAILURE_CAPTURE_KEY);
+  return stored === null ? defaultLocalFailureCapture() : stored === 'true';
+}
 export interface FailureSample {
   id: string;
   capturedAt: number;
@@ -129,11 +138,14 @@ export function saveFailureSample(sample: FailureSample) {
     window.dispatchEvent(new Event(FAILURE_SAMPLES_CHANGED));
     if (!rows.some((s) => s.id === sample.id))
       throw Error('This frame exceeds the 20 MB local sample limit.');
+    await writeProjectSample(() => exportFailureSamples([sample]));
+    window.dispatchEvent(new Event(FAILURE_SAMPLES_CHANGED));
   });
 }
 export function clearFailureSamples() {
   return serialized(async () => {
     await replace([]);
+    await clearProjectSamples();
     window.dispatchEvent(new Event(FAILURE_SAMPLES_CHANGED));
   });
 }

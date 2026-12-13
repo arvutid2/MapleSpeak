@@ -169,10 +169,35 @@ try {
     writeFileSync(`${out}/${name}.png`, Buffer.from(url.split(',')[1], 'base64'));
   delete capture.images;
   let sampleCheck;
+  if (process.env.LIVE_CAPTURE_PROJECT_TEST === '1') {
+    const panel = page.getByRole('region', { name: 'Local recognition samples' });
+    await panel.getByText('Project folder:', { exact: false }).waitFor();
+    const enabled = panel.getByRole('checkbox', {
+      name: 'Keep failed detection samples on this device',
+      exact: true,
+    });
+    if (!(await enabled.isChecked()))
+      throw Error('Local project diagnostics were not enabled by default.');
+    await panel.getByRole('button', { name: 'Save diagnostic now', exact: true }).click();
+    await panel.getByText(/^1\/5 samples/).waitFor();
+    const local = await page.evaluate(async () => await (await fetch('/__dev/ocr-samples')).json());
+    if (local.count < 1) throw Error('The local project sample was not written.');
+    sampleCheck = {
+      localProject: true,
+      enabledByDefault: true,
+      saved: true,
+      directory: local.directory,
+      count: local.count,
+    };
+  }
   if (process.env.LIVE_CAPTURE_SAMPLE_TEST === '1') {
     const panel = page.getByRole('region', { name: 'Local recognition samples' });
-    const enabled = panel.getByRole('checkbox');
-    if (await enabled.isChecked())
+    const enabled = panel.getByRole('checkbox', {
+      name: 'Keep failed detection samples on this device',
+      exact: true,
+    });
+    const localProject = (await panel.getByText('Project folder:', { exact: false }).count()) > 0;
+    if ((await enabled.isChecked()) && !localProject)
       throw Error('Fresh capture unexpectedly enables diagnostic collection.');
     await panel.getByRole('button', { name: 'Save diagnostic now', exact: true }).click();
     await panel.getByText(/^1\/5 samples/).waitFor();
@@ -181,7 +206,13 @@ try {
     await (await downloaded).saveAs(`${out}/diagnostic-samples.json`);
     await panel.getByRole('button', { name: 'Delete samples', exact: true }).click();
     await panel.getByText(/^0\/5 samples/).waitFor();
-    sampleCheck = { defaultOff: true, manualCaptureSaved: true, downloaded: true, deleted: true };
+    sampleCheck = {
+      defaultOff: !(await enabled.isChecked()),
+      localProject,
+      manualCaptureSaved: true,
+      downloaded: true,
+      deleted: true,
+    };
   }
   // Browser mode now prefers the same native overlay as Native mode.  The
   // Document PiP view is only a fallback when the native companion is absent,

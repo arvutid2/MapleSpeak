@@ -1,9 +1,17 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { fileURLToPath } from 'node:url';
+import { localOcrSamplePlugin } from './dev/localOcrSamples.ts';
 export default defineConfig({
   root: 'apps/web',
   cacheDir: process.env.API_PROXY ? '../../node_modules/.vite-e2e' : '../../node_modules/.vite',
-  plugins: [react()],
+  plugins: [
+    react(),
+    localOcrSamplePlugin(
+      fileURLToPath(new URL('../..', import.meta.url)),
+      Boolean(process.env.API_PROXY),
+    ),
+  ],
   worker: { format: 'es' },
   server: {
     host: '127.0.0.1',

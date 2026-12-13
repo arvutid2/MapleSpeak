@@ -23,15 +23,27 @@ the Supabase/database/LiveKit settings below. Browser WASM/OCR assets are includ
 so running this mode does not require Rust, Visual Studio or native calibration.
 
 For an unreadable map, Browser Detection settings offer **Keep failed detection
-samples on this device** (off by default), **Save diagnostic now**, **Download
+samples on this device**, **Save diagnostic now**, **Download
 samples**, and **Delete samples**. Samples contain the selected game frame,
 exact native-resolution OCR crops and failure metadata. They remain in this
 browser's IndexedDB: at most five samples / 20 MB, automatic capture after five
 seconds of failure and at most once per minute. Samples older than seven days
 are removed on the next access/cleanup. Downloading is an explicit action that
 creates one `maple-detection-samples.json`; there are no automatic file downloads
-or screenshot uploads. This file may contain visible in-game chat/names, so
+or cloud screenshot uploads. This file may contain visible in-game chat/names, so
 review it before sharing it with a developer.
+
+In this local Vite development checkout, capture/project mirroring defaults on
+unless explicitly disabled. Samples also appear as ordinary `.frame.png`,
+`.map.png`, `.character.png` and `.json` files in **`.local/ocr-failures/`**.
+Codex can inspect these files directly, without downloading or attaching a
+report. Each store (browser cache and project folder) is independently limited
+to five samples / 20 MB. **Delete samples** clears both. The development route
+accepts only the exact loopback website; hosted production builds have no such
+filesystem route and retain the original default-off browser-only behavior.
+All game captures remain ignored by Git. A new Codex task is still needed to
+investigate/fix a reported error; saving a frame does not run an autonomous
+code-changing agent.
 
 For the optional Windows companion:
 

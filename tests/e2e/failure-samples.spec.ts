@@ -1,6 +1,11 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+test.beforeEach(async ({ page }) => {
+  // These storage/worker tests use the browser-only path. Project writes have
+  // separate server tests and must not clear a developer's real diagnostics.
+  await page.addInitScript(() => localStorage.setItem('maple-project-failure-mirror', 'false'));
+});
 
 test('local samples persist, stay bounded, export complete images and can be deleted without uploads', async ({
   page,
@@ -81,6 +86,7 @@ test('real negative frame: worker captures only opted-in persistent failures, wi
   await page.goto('/');
   const result = await page.evaluate(
     async (path) => {
+      localStorage.setItem('maple-project-failure-mirror', 'true');
       // @ts-expect-error Production browser module served by Vite.
       const storage = await import('/src/detection/failureSamples.ts');
       await storage.clearFailureSamples();
@@ -158,7 +164,6 @@ test('real negative frame: worker captures only opted-in persistent failures, wi
         return answer;
       } finally {
         worker.terminate();
-        await storage.clearFailureSamples();
       }
     },
     resolve(negative.path).replaceAll('\\', '/'),
@@ -170,4 +175,23 @@ test('real negative frame: worker captures only opted-in persistent failures, wi
   expect(result.width).toBe(result.sourceWidth);
   expect(result.height).toBe(result.sourceHeight);
   expect(result.reason).toBe('map-failure');
+  const projectFiles = await page.evaluate(
+    async () => await (await fetch('/__dev/ocr-samples')).json(),
+  );
+  expect(projectFiles.count).toBe(1);
+  expect(projectFiles.directory.replaceAll('\\', '/')).toContain('/.local/ocr-failures-e2e');
+  const { readdir } = await import('node:fs/promises');
+  const files = await readdir(projectFiles.directory);
+  const frame = readFileSync(
+    resolve(
+      projectFiles.directory,
+      files.find((f) => f.endsWith('.frame.png'))!,
+    ),
+  );
+  expect(frame.readUInt32BE(16)).toBe(result.sourceWidth);
+  expect(frame.readUInt32BE(20)).toBe(result.sourceHeight);
+  await page.evaluate(async () => {
+    // @ts-expect-error Production browser module served by Vite.
+    await (await import('/src/detection/failureSamples.ts')).clearFailureSamples();
+  });
 });

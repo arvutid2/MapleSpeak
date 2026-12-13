@@ -5,8 +5,14 @@ import {
   listFailureSamples,
   clearFailureSamples,
   exportFailureSamples,
+  failureCaptureEnabled,
   type FailureSample,
 } from './failureSamples';
+import {
+  localFailureSinkStatus,
+  PROJECT_SAMPLE_KEY,
+  type LocalFailureSinkStatus,
+} from './localFailureSink';
 
 export function BrowserFailureSamplesPanel({
   active,
@@ -17,9 +23,9 @@ export function BrowserFailureSamplesPanel({
   onEnabled: (enabled: boolean) => void;
   onCapture: () => void;
 }) {
-  const [enabled, setEnabled] = useState(
-    () => localStorage.getItem(FAILURE_CAPTURE_KEY) === 'true',
-  );
+  const [enabled, setEnabled] = useState(() => failureCaptureEnabled());
+  const [sink, setSink] = useState<LocalFailureSinkStatus | null>(null);
+  const [mirror, setMirror] = useState(() => localStorage.getItem(PROJECT_SAMPLE_KEY) !== 'false');
   const [samples, setSamples] = useState<FailureSample[]>([]);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -27,10 +33,12 @@ export function BrowserFailureSamplesPanel({
   useEffect(() => {
     let mounted = true;
     const refresh = () =>
-      void listFailureSamples()
-        .then((rows) => {
+      void Promise.all([listFailureSamples(), localFailureSinkStatus(true)])
+        .then(([rows, local]) => {
           if (mounted) {
             setSamples(rows);
+            setSink(local);
+            setEnabled(failureCaptureEnabled());
             setSaving(false);
           }
         })
@@ -92,9 +100,29 @@ export function BrowserFailureSamplesPanel({
       </label>
       <p className="hint">
         Optional: one sample after 5 seconds of unreadable map text. At most 5 samples / 20 MB, one
-        per minute; expire after 7 days. Only your selected game window is saved here. Nothing is
-        uploaded.
+        per minute; expire after 7 days. Only your selected game window is saved. Nothing is sent to
+        a cloud service.
       </p>
+      {sink && (
+        <>
+          <label className="toggle">
+            <input
+              type="checkbox"
+              checked={mirror}
+              onChange={(e) => {
+                setMirror(e.target.checked);
+                localStorage.setItem(PROJECT_SAMPLE_KEY, String(e.target.checked));
+                localStorage.setItem(FAILURE_CAPTURE_KEY, String(enabled));
+              }}
+            />{' '}
+            Also save PNGs and metadata in this local project
+          </label>
+          <p className="hint">
+            Project folder: <code>{sink.directory}</code> · {sink.count}/5 samples ·{' '}
+            {(sink.bytes / 1048576).toFixed(1)} MB
+          </p>
+        </>
+      )}
       <p className="hint" role="status">
         {samples.length}/5 samples · {(bytes / 1048576).toFixed(1)} MB
       </p>
@@ -122,7 +150,7 @@ export function BrowserFailureSamplesPanel({
         <button
           className="secondary compact"
           type="button"
-          disabled={!samples.length || busy}
+          disabled={(!samples.length && !sink?.count) || busy}
           onClick={() => {
             setBusy(true);
             void clearFailureSamples()

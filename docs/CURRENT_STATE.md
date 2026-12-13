@@ -1,5 +1,42 @@
 # Current state — 2026-12-13
 
+## Direct local project captures and compact numeric titles
+
+The actual 2560×1440 compact Line 1 <Area 1> capture exposed a semantic bug:
+sparse OCR returned `Kerning City Subway :Line 1 <Area 1` with the closing `>`
+omitted. The native semantic helper then changed the final bare 1 to Roman I,
+preventing an exact dictionary match. Browser now checks literal structured
+text for an exact dictionary match before native normalization. It never
+invents a missing region separator/index or changes a numeral to guess a room;
+native code/calibration remains unchanged. Live check: 37/37 observations were
+Line 1 <Area 1> / MasterPaint, with the website current. The original failing
+frame is pinned in the compact regression manifest.
+
+Local Vite development now mirrors diagnostic samples into `.local/ocr-failures`
+as separate lossless full-frame/map/name PNGs and metadata JSON. The existing
+five-second failure gate, one-minute cooldown and distinct source-frame logic
+are reused. Mirroring and automatic collection default on only when the exact
+loopback Vite capability is present and the user has not opted out. Hosted
+production stays default-off and never probes this route. Browser storage and
+the project folder each retain at most five samples / 20 MB; expiry is pruned
+on access/startup, and Delete clears both. Test Vite uses a separate
+`.local/ocr-failures-e2e` directory.
+
+The Vite-only handler validates socket/Host/Origin, fixed paths, JSON limits,
+PNG payloads and IDs; rejects cross-origin writes and redirected directories;
+deletes only its own recognized files and preserves unrelated files. It is not
+part of the account/API/production server. Storage errors remain diagnostic
+errors and do not gate map confirmation or voice. No cloud writes or additional
+capture/recognition worker is introduced.
+
+A real production-provider manual capture created four files in the actual
+project folder and was read directly from disk. Automatic capture from a saved
+real negative frame was tested end-to-end through the production Worker,
+IndexedDB, loopback route and PNG files in the isolated e2e folder. Retention,
+expiry, invalid paths/payloads, deletion and origin restrictions passed unit
+tests. Saving frames does not invoke an autonomous agent; Codex reads this
+local folder during subsequent debugging tasks.
+
 ## Subway single-line recognition and bounded local failure samples
 
 The actual 2560×1440 compact Subway Ticketing Booth frame was fully localized,

@@ -2,7 +2,7 @@
 
 ## Local failure samples
 
-Collection is opt-in and Browser Mode only. Samples are stored in that browser
+In hosted production, collection is opt-in and Browser Mode only. Samples are stored in that browser
 profile's IndexedDB, not on the Maple Voice server; clearing browser site data
 removes them. Storage restrictions/quota can prevent capture, with an explicit
 diagnostic error. At most five samples / 20 MB are retained; seven-day expiry is
@@ -10,6 +10,20 @@ enforced on the next access/cleanup, not by a service running after the browser
 closes. Samples include the selected game frame and may include in-game chat.
 Export is manual and embeds PNGs in JSON; screenshots are never uploaded
 automatically. Native helper capture behavior is unchanged.
+
+Local Vite development additionally exposes a loopback-only project mirror at
+`.local/ocr-failures` (default on unless disabled). This makes samples readable
+by Codex without a manual report transfer. Browser cache and disk each have
+their own five-sample / 20 MB cap; data is duplicated within these finite caps.
+The filesystem endpoint does not exist in production. Only the exact
+127.0.0.1 origin/Host is accepted, so other local hostnames must use the documented
+127.0.0.1 address. The local page/server must be running; Codex does not
+automatically start a new task or change code whenever a frame is saved.
+
+Compact Line 1 <Area 1> now passes its original real failing frame and a 37-frame
+live run. The bug was native Roman normalization of a missing closing bracket,
+not an absent dictionary label. Browser preserves exact literal numeric labels
+before reusing the normalizer. Native implementation is unchanged.
 
 Subway Ticketing Booth's newly pinned compact frame is recognized after the
 single-line fallback preserves its visible region separator. This fixes a

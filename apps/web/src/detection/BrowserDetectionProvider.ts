@@ -2,7 +2,8 @@ import type { MapLocation } from '@maple-voice/shared';
 import type { DetectionProvider } from './DetectionProvider';
 import { BrowserDetectionState } from './browserState';
 import { requestNativeCaptureSize, type CaptureSizing } from './nativeCaptureSize';
-import { FAILURE_CAPTURE_KEY, saveFailureSample } from './failureSamples';
+import { FAILURE_CAPTURE_KEY, failureCaptureEnabled, saveFailureSample } from './failureSamples';
+import {localFailureSinkStatus} from './localFailureSink';
 /** Owns capture + one local Worker; never opens the native WebSocket or uploads pixels. */
 export class BrowserDetectionProvider implements DetectionProvider {
   readonly mode = 'browser' as const;
@@ -161,7 +162,9 @@ export class BrowserDetectionProvider implements DetectionProvider {
           this.emit({ status: 'error', error: event.message, failureClass: 'ocr' });
         }
       };
-      this.worker.postMessage({ type: 'init', collectFailures: localStorage.getItem(FAILURE_CAPTURE_KEY)==='true' });
+      await localFailureSinkStatus();
+      if(version!==this.version)return;
+      this.worker.postMessage({ type: 'init', collectFailures: failureCaptureEnabled() });
       this.watchdog = setInterval(() => {
         if (this.frameTime && Date.now() - this.frameTime > 3000 && !this.state.current.capturePaused)
           this.emit({

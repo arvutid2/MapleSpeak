@@ -199,6 +199,15 @@ export class BrowserRecognition {
     return result;
   }
   private map(raw: string) {
+    // Validate the literal structured text first. The reused native parser
+    // folds a final bare `1` to Roman I; with an OCR-missed closing bracket
+    // that corrupts a complete numeric title such as `<Area 1`.
+    const literal = literalStructuredMap(raw);
+    if (literal) {
+      const exact = matchMapName(literal.name);
+      if (exact.name && exact.similarity === 1)
+        return { candidate: exact.name, region: literal.region, exact: true, reason: exact.reason };
+    }
     const parsed = this.core.parseMap(raw);
     const region = parsed?.region ?? '',
       name = parsed?.name ?? '';
@@ -269,6 +278,20 @@ export class BrowserRecognition {
       engine: map.engine,
     };
   }
+}
+
+export function literalStructuredMap(raw: string): { region: string; name: string } | null {
+  const lines = raw
+    .split(/\r?\n/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (lines.length >= 2) return { region: lines[0], name: lines.slice(1).join(' ') };
+  if (lines.length !== 1) return null;
+  const colon = lines[0].indexOf(':');
+  if (colon < 1) return null;
+  const region = lines[0].slice(0, colon).trim(),
+    name = lines[0].slice(colon + 1).trim();
+  return region && name ? { region, name } : null;
 }
 
 export function characterShapeAgrees(bitmapText: string, ocrText: string) {

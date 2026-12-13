@@ -6,6 +6,8 @@ import {
   type FailureSample,
 } from '../apps/web/src/detection/failureSamples';
 import type { BrowserObservation } from '../apps/web/src/detection/browserRecognition';
+import { literalStructuredMap } from '../apps/web/src/detection/browserRecognition';
+import { matchMapName } from '../apps/web/src/mapDictionary';
 const reading = (raw = 'unknown', map: string | null = null) =>
   ({
     map,
@@ -16,6 +18,13 @@ const reading = (raw = 'unknown', map: string | null = null) =>
 const row = (id: string, at: number, bytes: number) =>
   ({ id, capturedAt: at, bytes }) as FailureSample;
 describe('bounded local failure samples', () => {
+  it('keeps literal numeric areas distinct from Roman map suffixes before native normalization', () => {
+    const parsed = literalStructuredMap('Kerning City Subway :Line 1 <Area 1');
+    expect(parsed?.region).toBe('Kerning City Subway');
+    expect(matchMapName(parsed!.name)).toMatchObject({ name: 'Line 1 <Area 1>', similarity: 1 });
+    expect(matchMapName('Line 1 <Area')).toMatchObject({ name: null });
+    expect(literalStructuredMap('Kerning City Subway Line 1 <Area 1>')).toBeNull();
+  });
   it('ignores brief transitions, saves persistent failures once and enforces cooldown', () => {
     const gate = new FailureCaptureGate();
     expect(gate.consider(reading(), 0)).toBe(false);

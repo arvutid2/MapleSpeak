@@ -1,0 +1,11 @@
+{
+  "date":"2026-12-13",
+  "source":"Actual 2560x1440 MapleStory window via getDisplayMedia, no substituted recognition output",
+  "failureFrame":{"path":".local/browser-poc/line1-compact-before/frame.png","sha256":"41a5aa9fbea0812d61f3926475f128239ded722219f833c0da93b6e7207ad671"},
+  "rootCause":"OCR omitted > in a numeric bracketed area; native parser then folded final 1 to Roman I before exact dictionary validation",
+  "corrected":{"region":"Kerning City Subway","map":"Line 1 <Area 1>","character":"MasterPaint","layout":"compact"},
+  "live":{"observations":37,"correctMap":37,"correctCharacter":37,"report":".local/browser-poc/line1-project-after/result.json","screenshot":".local/browser-poc/line1-project-after/website.png"},
+  "projectWrite":{"enabledByDefault":true,"directory":"E:/Maplespeak/.local/ocr-failures","files":["1797184954302-f79784b0-beb9-4f3e-92e1-1b8251b6a102.frame.png","1797184954302-f79784b0-beb9-4f3e-92e1-1b8251b6a102.map.png","1797184954302-f79784b0-beb9-4f3e-92e1-1b8251b6a102.character.png","1797184954302-f79784b0-beb9-4f3e-92e1-1b8251b6a102.json"],"scope":"Manual real-window reference capture; automatic pipeline separately tested on a saved real negative frame"},
+  "limits":{"samplesPerStore":5,"bytesPerStore":20971520,"days":7,"cloudUpload":false,"productionFilesystemEndpoint":false},
+  "nativeReleaseExeSha256":"9f4349413c8e3b550414f28643e4cbe42c2a78b6c60229f1953a94577824ed57"
+}

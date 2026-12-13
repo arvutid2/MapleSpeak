@@ -2,6 +2,16 @@
   "note": "Actual 2026-12-13 captures, saved only by an explicit local debug action. No expected names are injected into OCR. Local full frames are intentionally excluded from Git.",
   "fixtures": [
     {
+      "path": ".local/browser-poc/line1-compact-before/frame.png",
+      "sha256": "41a5aa9fbea0812d61f3926475f128239ded722219f833c0da93b6e7207ad671",
+      "expected": {
+        "map": "Line 1 <Area 1>",
+        "region": "Kerning City Subway",
+        "character": "MasterPaint",
+        "layout": "compact"
+      }
+    },
+    {
       "path": ".local/browser-poc/subway-booth-before/frame.png",
       "sha256": "5b11c634a6680ee77617ea4a29a102bd22301f6f0d4fc4ed4e0e7686d3afbda6",
       "expected": {
