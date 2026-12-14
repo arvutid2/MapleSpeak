@@ -59,6 +59,11 @@ if (lanMode && localExisting && !lanExisting) {
     'A loopback-only Vite server is already using port 5173. Stop the existing dev server, then run npm run dev:lan again.',
   );
 }
+if (lanMode && process.env.MAPLE_LAN_DIAGNOSTICS === '1' && lanExisting) {
+  throw new Error(
+    'A Vite server is already using the LAN port without a fresh diagnostics configuration. Stop the existing Maple Voice dev process, then run npm run dev:lan:diagnostics again.',
+  );
+}
 if (lanExisting) {
   console.log(
     `[web] Maple Voice Vite server already running on ${lanMode ? lanUrl : localUrl}; reusing it`,
