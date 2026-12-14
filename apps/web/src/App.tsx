@@ -45,7 +45,7 @@ import type {
 import { temporaryAccountName } from '@maple-voice/shared';
 import { VoiceEngine, type VoiceSnapshot } from '@maple-voice/voice-engine';
 import { api, initialize, openOverlay, supabase } from './api';
-import { signInWithGoogle, signOut, watchAuthSession } from './authSession';
+import { authRedirectUrl, readAuthCallbackError, signInWithGoogle, signOut, watchAuthSession } from './authSession';
 import { DetectionSession } from './detection/DetectionSession';
 import type { DetectionMode } from './detection/DetectionProvider';
 import { useMapPresentation } from './detection/useMapPresentation';
@@ -315,6 +315,8 @@ export function App() {
   }
   useEffect(() => {
     mounted.current = true;
+    const callbackError = readAuthCallbackError(window.location);
+    if (callbackError) setError(callbackError);
     let unsubscribe: (() => void) | undefined;
     void initialize()
       .then((c) => {
@@ -526,7 +528,7 @@ export function App() {
       return;
     }
     await run(async () => {
-      await signInWithGoogle(supabase!, `${location.origin}${location.pathname}`);
+      await signInWithGoogle(supabase!, authRedirectUrl(window.location));
     });
   }
   async function switchMode(next: Mode) {

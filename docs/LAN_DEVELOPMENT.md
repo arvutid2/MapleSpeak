@@ -50,6 +50,17 @@ callback URL:
 https://<project-ref>.supabase.co/auth/v1/callback
 ```
 
+To print the current LAN redirect address and check the public Supabase
+settings, run this on the MapleStory computer:
+
+```powershell
+npm run supabase:check -- --lan
+```
+
+The public Supabase settings endpoint may not expose the redirect allow-list;
+when it says `not reported`, verify the URL manually in Dashboard →
+Authentication → URL Configuration → Redirect URLs.
+
 Do not put the Google client secret, LiveKit secret, database URL or service
 role key in frontend code.
 

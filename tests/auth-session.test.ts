@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  authRedirectUrl,
+  readAuthCallbackError,
   signInWithGoogle,
   signOut,
   watchAuthSession,
@@ -26,6 +28,25 @@ function client(initial: AuthSession | null, error: { message: string } | null =
 }
 
 describe('Supabase auth session lifecycle', () => {
+  it('builds OAuth redirects from the active browser origin, including a LAN origin', () => {
+    expect(authRedirectUrl({ origin: 'http://192.168.1.242:5173', pathname: '/' })).toBe(
+      'http://192.168.1.242:5173/',
+    );
+    expect(authRedirectUrl({ origin: 'http://127.0.0.1:5173', pathname: '/map' })).toBe(
+      'http://127.0.0.1:5173/map',
+    );
+  });
+
+  it('turns OAuth callback failures into an actionable message', () => {
+    expect(
+      readAuthCallbackError({ search: '?error=redirect_uri_not_allowed&error_code=bad_redirect', hash: '' }),
+    ).toBe('Google sign-in failed: bad redirect');
+    expect(readAuthCallbackError({ search: '', hash: '#error=access_denied&error_description=User%20cancelled' })).toBe(
+      'Google sign-in failed: User cancelled',
+    );
+    expect(readAuthCallbackError({ search: '', hash: '' })).toBeNull();
+  });
+
   it('starts Google OAuth with the local callback and propagates logout errors', async () => {
     const fixture = client(null);
     const signInWithOAuth = vi.fn(async () => ({ error: null }));

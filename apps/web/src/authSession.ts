@@ -33,6 +33,22 @@ export interface AuthActionClient extends AuthSessionClient {
   };
 }
 
+export function authRedirectUrl(locationLike: Pick<Location, 'origin' | 'pathname'>) {
+  return new URL(locationLike.pathname || '/', locationLike.origin).toString();
+}
+
+/** Read Supabase/Google callback failures from either query or hash params. */
+export function readAuthCallbackError(input: Pick<Location, 'search' | 'hash'>) {
+  const query = new URLSearchParams(input.search);
+  const hash = new URLSearchParams(input.hash.startsWith('#') ? input.hash.slice(1) : input.hash);
+  const error = query.get('error') ?? hash.get('error');
+  if (!error) return null;
+  const description = query.get('error_description') ?? hash.get('error_description');
+  const code = query.get('error_code') ?? hash.get('error_code');
+  const detail = description || code || error;
+  return `Google sign-in failed: ${detail.replaceAll('_', ' ')}`;
+}
+
 export async function signInWithGoogle(client: AuthActionClient, redirectTo: string) {
   const { error } = await client.auth.signInWithOAuth({
     provider: 'google',
