@@ -56,6 +56,7 @@ import { useCharacterIdentity } from './useCharacterIdentity';
 import { VoiceSessionController, confirmedMapScope, stableMapScope, type VoiceSessionState } from './voiceSession';
 import { MapleLeaf } from './MapleLeaf';
 import { displayMapChannel, normalizeMapChannel, selectedMapWorld, selectedMapChannel } from './mapVoice';
+import { browserUuid } from './browserCrypto';
 
 const modes: { id: Mode; label: string; icon: typeof Users; description: string }[] = [
   {
@@ -247,7 +248,7 @@ export function App() {
   const overlaySocket = useRef<WebSocket | null>(null);
   const overlayRetry = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mounted = useRef(true);
-  const sessionId = useRef(crypto.randomUUID());
+  const sessionId = useRef(browserUuid());
   const sessionController = useRef<VoiceSessionController | null>(null);
   if (!sessionController.current) sessionController.current = new VoiceSessionController(engine, api, sessionId.current);
   const [voiceSession, setVoiceSession] = useState<VoiceSessionState>({ room: null, transitioning: false, waitingForMap: false, error: null });

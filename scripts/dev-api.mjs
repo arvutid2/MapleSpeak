@@ -3,9 +3,17 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { apiBuildId, apiContractVersion, isProjectApiProcess } from './api-runtime.mjs';
+import { preferredLanIPv4 } from './dev-network.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 if (existsSync(resolve(root, '.env'))) process.loadEnvFile(resolve(root, '.env'));
+const lanMode = process.argv.includes('--lan') || process.env.MAPLE_LAN === '1';
+const lanAddress = lanMode ? preferredLanIPv4() : null;
+if (lanMode) {
+  process.env.MAPLE_LAN = '1';
+  if (lanAddress) process.env.MAPLE_LAN_IP = lanAddress;
+  if (lanAddress) process.env.MAPLE_LAN_ORIGIN = `http://${lanAddress}:5173`;
+}
 const port = Number(process.env.PORT ?? 3001);
 if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid API PORT.');
 const url = `http://127.0.0.1:${port}/api/health`;
@@ -34,7 +42,7 @@ function stop() { stopping = true; if (child && !child.killed) child.kill('SIGTE
 process.once('SIGINT', stop); process.once('SIGTERM', stop);
 
 const existing = await health();
-if (current(existing)) {
+if (current(existing) && !lanMode) {
   console.log(`[api] current Maple Voice API already running on ${port}; reusing ${existing.buildId}`);
   await hold();
 } else {
@@ -51,7 +59,7 @@ if (current(existing)) {
       if (!existingOwner()) break;
     }
   }
-  if (current(await health())) {
+  if (current(await health()) && !lanMode) {
     console.log('[api] existing watcher restarted the current API; reusing it');
     await hold();
   } else {

@@ -18,10 +18,12 @@ export function createApp(options: {
   voice: VoiceProvider;
   config: PublicConfig;
   origin: string;
+  allowedOrigins?: readonly string[];
   buildId?: string;
   openOverlay?: () => Promise<void>;
 }) {
   const app = express();
+  const allowedOrigins = new Set(options.allowedOrigins ?? [options.origin]);
   app.disable('x-powered-by');
   app.use(
     helmet({
@@ -75,7 +77,7 @@ export function createApp(options: {
     res.json({ ok: true });
   });
   app.use('/api', async (req, res, next) => {
-    if (req.method !== 'GET' && req.headers.origin && req.headers.origin !== options.origin)
+    if (req.method !== 'GET' && req.headers.origin && !allowedOrigins.has(req.headers.origin))
       throw new AppError(403, 'Request origin is not allowed.');
     const bearer = req.headers.authorization?.match(/^Bearer (.+)$/)?.[1];
     if (!bearer) throw new AppError(401, 'Sign in to continue.');

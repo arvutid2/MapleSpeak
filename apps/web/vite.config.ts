@@ -14,7 +14,7 @@ export default defineConfig({
   ],
   worker: { format: 'es' },
   server: {
-    host: '127.0.0.1',
+    host: process.env.MAPLE_LAN === '1' ? '0.0.0.0' : '127.0.0.1',
     port: 5173,
     strictPort: true,
     proxy: { '/api': process.env.API_PROXY ?? 'http://127.0.0.1:3001' },

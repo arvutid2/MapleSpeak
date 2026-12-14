@@ -1,5 +1,6 @@
 import type { BrowserObservation } from './browserRecognition';
 import { FailureCaptureGate, type FailureSample } from './failureSamples';
+import { browserUuid } from '../browserCrypto';
 
 export class WorkerFailureCapture {
   enabled = false;
@@ -29,7 +30,7 @@ export class WorkerFailureCapture {
       character: await crop(rois.character_name),
     };
     const sample: FailureSample = {
-      id: crypto.randomUUID(),
+      id: browserUuid(),
       capturedAt,
       frameId,
       reason: manual ? 'manual' : 'map-failure',

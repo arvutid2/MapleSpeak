@@ -38,13 +38,18 @@ const auth = authConfigured
 const voice = voiceConfigured
   ? livekit(process.env.LIVEKIT_URL!, process.env.LIVEKIT_API_KEY!, process.env.LIVEKIT_API_SECRET!)
   : noVoice;
+const appOrigin = process.env.APP_ORIGIN ?? 'http://127.0.0.1:5173';
+const allowedOrigins = [appOrigin, process.env.MAPLE_LAN_ORIGIN].filter(
+  (origin): origin is string => !!origin,
+);
 const app = createApp({
   buildId: apiBuildId(),
   openOverlay: process.platform === 'win32' && process.env.NODE_ENV !== 'production' ? openNativeOverlay : undefined,
   social,
   voice,
   config: { authConfigured, accountConfigured: configured, voiceConfigured, supabaseUrl, supabaseKey },
-  origin: process.env.APP_ORIGIN ?? 'http://127.0.0.1:5173',
+  origin: appOrigin,
+  allowedOrigins,
   authenticate: async (token) => {
     if (!auth) return null;
     const { data, error } = await auth.auth.getUser(token);

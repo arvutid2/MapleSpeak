@@ -1,14 +1,22 @@
 import { spawn } from 'node:child_process';
 import { resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
+import { preferredLanIPv4 } from './dev-network.mjs';
 
 const root = resolve(import.meta.dirname, '..');
-const url = 'http://127.0.0.1:5173/';
+const lanMode = process.argv.includes('--lan') || process.env.MAPLE_LAN === '1';
+const lanAddress = lanMode ? preferredLanIPv4() : null;
+if (lanMode) {
+  process.env.MAPLE_LAN = '1';
+  if (lanAddress) process.env.MAPLE_LAN_IP = lanAddress;
+}
+const localUrl = 'http://127.0.0.1:5173/';
+const lanUrl = lanAddress ? `http://${lanAddress}:5173/` : null;
 const viteEntry = resolve(root, 'node_modules', 'vite', 'bin', 'vite.js');
 let child;
 let shuttingDown = false;
 
-async function existingMapleVoiceServer() {
+async function existingMapleVoiceServer(url) {
   try {
     const response = await fetch(url, { signal: AbortSignal.timeout(700) });
     if (!response.ok) return false;
@@ -40,14 +48,29 @@ function waitForShutdown() {
 process.once('SIGINT', stop);
 process.once('SIGTERM', stop);
 
-if (await existingMapleVoiceServer()) {
-  console.log('[web] Maple Voice Vite server already running on http://127.0.0.1:5173; reusing it');
+const localExisting = await existingMapleVoiceServer(localUrl);
+const lanExisting = lanMode && lanUrl ? await existingMapleVoiceServer(lanUrl) : localExisting;
+if (lanMode && localExisting && !lanExisting) {
+  throw new Error(
+    'A loopback-only Vite server is already using port 5173. Stop the existing dev server, then run npm run dev:lan again.',
+  );
+}
+if (lanExisting) {
+  console.log(
+    `[web] Maple Voice Vite server already running on ${lanMode ? lanUrl : localUrl}; reusing it`,
+  );
   await waitForShutdown();
   process.exit(0);
 }
 
-console.log('[web] starting Vite on http://127.0.0.1:5173');
-child = spawn(process.execPath, [viteEntry, '--config', 'apps/web/vite.config.ts'], {
+console.log(
+  lanMode
+    ? `[web] starting Vite on 0.0.0.0:5173 (LAN: ${lanUrl ?? 'no private IPv4 address found'})`
+    : '[web] starting Vite on http://127.0.0.1:5173',
+);
+const viteArgs = [viteEntry, '--config', 'apps/web/vite.config.ts'];
+if (lanMode) viteArgs.push('--host', '0.0.0.0');
+child = spawn(process.execPath, viteArgs, {
   cwd: root,
   stdio: 'inherit',
   windowsHide: true,

@@ -1,0 +1,68 @@
+# Maple Voice LAN development
+
+LAN mode is an opt-in development convenience. Normal `npm run dev` behaviour
+is unchanged and continues to bind the web server to `127.0.0.1`.
+
+## Start on the MapleStory computer
+
+From `E:\Maplespeak`, run:
+
+```powershell
+npm run dev:lan
+```
+
+The launcher selects the first private IPv4 address and prints it, for example:
+
+```text
+[web] starting Vite on 0.0.0.0:5173 (LAN: http://192.168.1.242:5173/)
+```
+
+Open that printed URL on the second computer. Both computers must be on the
+same private network. The address can change after reconnecting to Wi-Fi, so
+use the address printed by the current run.
+
+If Windows Firewall asks about Node/Vite, allow it only on **Private
+networks**. Do not create a Public-network rule. If the page is not reachable,
+check that TCP 5173 is allowed on the Private profile and that the network is
+not marked Public.
+
+## What is and is not exposed
+
+- Vite listens on `0.0.0.0:5173` only in `dev:lan` mode.
+- The API remains on `127.0.0.1:3001`; Vite proxies `/api` locally, so the API
+  port is not exposed to the LAN.
+- Native `mapleocr` (8765) and the overlay control (8770) remain loopback-only.
+  The second computer should select **Browser Detection**, not Native
+  Detection. Native detection and the Windows overlay continue to run on the
+  MapleStory computer.
+- No server secrets are sent to the browser. The public Supabase publishable
+  key is the only Supabase value used by the frontend.
+
+## Google/Supabase redirects
+
+The frontend uses its current browser origin for OAuth. When opened from the
+LAN computer that is `http://192.168.1.242:5173/`, so add that exact URL (or a
+carefully scoped `http://192.168.1.242:5173/**` entry) to Supabase Auth's
+allowed redirect URLs. Keep Google's OAuth client callback set to Supabase's
+callback URL:
+
+```text
+https://<project-ref>.supabase.co/auth/v1/callback
+```
+
+Do not put the Google client secret, LiveKit secret, database URL or service
+role key in frontend code.
+
+## Browser capture and microphone limitations
+
+The page itself can load over plain LAN HTTP, but Chrome/Edge may reject
+`getDisplayMedia()` and `getUserMedia()` from a non-secure LAN origin. In that
+case authentication/page loading can work while screen or microphone capture
+is blocked. For a real two-computer browser test, use HTTPS for the LAN origin
+(a locally trusted certificate/reverse proxy), or temporarily use a dedicated
+test browser profile with the browser's insecure-origin-as-secure development
+flag. Do not use that flag for normal browsing.
+
+`localhost`/`127.0.0.1` are treated as secure-context exceptions by browsers;
+the LAN address is not. This is a browser security limitation, not an OCR or
+LiveKit failure.
