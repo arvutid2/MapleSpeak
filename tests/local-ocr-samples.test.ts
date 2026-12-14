@@ -135,6 +135,24 @@ describe('loopback development diagnostic store', () => {
       req.end();
     });
     expect(status).toBe(200);
+    const sameOriginStatus = await new Promise<number>((resolve, reject) => {
+      const req = request(
+        `http://127.0.0.1:${port}/`,
+        {
+          headers: {
+            host: `192.168.1.242:${port}`,
+            'sec-fetch-site': 'same-origin',
+          },
+        },
+        (res) => {
+          res.resume();
+          res.once('end', () => resolve(res.statusCode ?? 0));
+        },
+      );
+      req.once('error', reject);
+      req.end();
+    });
+    expect(sameOriginStatus).toBe(200);
     expect((await s.status()).count).toBe(0);
   });
 });

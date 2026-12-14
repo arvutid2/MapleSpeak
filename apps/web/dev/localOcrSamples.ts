@@ -190,7 +190,8 @@ export function localOcrHandler(
       const lan =
         !!configuredLanOrigin &&
         req.headers.host === lanHost &&
-        req.headers.origin === configuredLanOrigin;
+        (req.headers.origin === configuredLanOrigin ||
+          (req.method === 'GET' && req.headers['sec-fetch-site'] === 'same-origin'));
       const localOriginAllowed =
         local &&
         req.headers.host === host &&
