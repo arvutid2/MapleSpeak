@@ -18,11 +18,12 @@ async function call() {
 async function accept() { const invitation = (await service.state(bob)).invitations[0]; await service.command(bob, { type: 'room.accept', invitationId: invitation.id }); }
 const present = (roomId: string, ids: string[]) => ids.map((accountId) => ({ roomId, accountId }));
 describe('server-authoritative MVP room lifecycle', () => {
-  it('derives map scope on the server and isolates World, Channel, region and map', async () => {
+  it('derives map scope on the server and isolates World, Channel and map, not OCR region text', async () => {
     const scope = { world: 'Windia' as const, channel: 5, mapName: 'Rocky Road II', region: 'Victoria Road' };
     const a = await service.mapRoom(alice, scope); expect((await service.mapRoom(bob, scope)).roomId).toBe(a.roomId);
-    for (const change of [{ world: 'Zenith' as const }, { channel: 6 }, { mapName: 'Rocky Road III' }, { region: 'Other region' }]) expect((await service.mapRoom(cara, { ...scope, ...change })).roomId).not.toBe(a.roomId);
-    expect((await row(a.roomId)).map_key).toBe('maple:windia:victoria road:rocky road ii:5');
+    expect((await service.mapRoom(cara, { ...scope, region: 'BL Victoria Road' })).roomId).toBe(a.roomId);
+    for (const change of [{ world: 'Zenith' as const }, { channel: 6 }, { mapName: 'Rocky Road III' }]) expect((await service.mapRoom(cara, { ...scope, ...change })).roomId).not.toBe(a.roomId);
+    expect((await row(a.roomId)).map_key).toBe('maple:windia:rocky road ii:5');
   });
   it('fences old joins and leaves, including a join arriving after deliberate leave', async () => {
     const a = await party(); const b = (await service.command(alice, { type: 'room.create', kind: 'guild', name: 'Guild' })).roomId!;

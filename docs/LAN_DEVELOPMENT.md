@@ -35,6 +35,11 @@ not marked Public.
   The second computer should select **Browser Detection**, not Native
   Detection. Native detection and the Windows overlay continue to run on the
   MapleStory computer.
+- On the second computer, **Open overlay** opens the same Browser Mode state in
+  a separate browser window. The host's native Windows overlay cannot be
+  opened remotely by design. On LAN HTTP, Document Picture-in-Picture may be
+  unavailable because the origin is not secure; the regular popup is the
+  fallback. If it does not appear, allow popups for the LAN address.
 - No server secrets are sent to the browser. The public Supabase publishable
   key is the only Supabase value used by the frontend.
 
@@ -100,3 +105,15 @@ The mirror is development-only, opt-in, limited to five samples / 20 MB with a
 one-minute failure cooldown, and is not sent to Supabase or any cloud service.
 Stop and restart with ordinary `npm run dev:lan` to disable LAN frame
 mirroring.
+
+Each mirrored sample contains the selected game-window frame, the exact map
+and character crops, and JSON describing the source dimensions, scale, layout,
+anchor scores, ROI coordinates, raw OCR, normalized/validated values and the
+reason recognition was accepted or rejected. It does not capture every frame.
+
+Game graphics options are useful context, but they are not read automatically
+from the game UI. The detector primarily needs the native delivered frame
+size, UI scale/layout and capture settings. If a failure depends on a custom
+UI-size or fullscreen setting, record that setting in the report or capture a
+second normal gameplay frame; leave the Options dialog closed when collecting
+the primary regression frame so it does not obscure the HUD.

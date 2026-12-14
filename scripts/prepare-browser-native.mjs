@@ -12,6 +12,7 @@ const provenance = {
   adaptations: [
     'imgproc/search.rs: OS scoped threads execute serially inside the browser Worker; NCC arithmetic and thresholds unchanged',
     'runtime.rs: only platform-independent minimap geometry functions extracted, byte-for-byte',
+    'runtime.rs text_only_control_left: browser-only control-edge detection avoids clipping long text-only titles; native runtime is unchanged',
   ],
 };
 for (const name of ['imgproc', 'layout', 'recog', 'semantic']) {
@@ -90,8 +91,67 @@ const geometry =
   item('impl MinimapLayout') +
   '\n' +
   names.map((n) => item('fn ' + n + '(')).join('\n\n');
+
+// Browser captures need one small geometry adaptation.  In a text-only
+// header the title is dark text on a light strip, while the WORLD control is
+// the coloured block at the right.  The native helper's dark-pixel fallback
+// can mistake a long title glyph for that boundary and clip the ROI.  Keep
+// the native runtime untouched and replace only the browser-generated copy.
+const browserControlStart = geometry.indexOf('fn text_only_control_left(');
+const browserControlEnd = geometry.indexOf('fn text_only_roi(', browserControlStart);
+if (browserControlStart < 0 || browserControlEnd < 0)
+  throw Error('Could not locate text-only browser geometry function.');
+const browserControl = `fn text_only_control_left(panel: Rect, frame: BgraView<'_>) -> Option<u32> {
+    let start = panel.w.saturating_sub((panel.w as f32 * 0.35) as u32);
+    // The minimize/expand controls have horizontal dark borders. A title
+    // glyph never forms a long run on one row, so this detects gray themes as
+    // well as the coloured WORLD button without using title text as geometry.
+    let y0 = (panel.h / 3).max(1);
+    let y1 = (panel.h * 5 / 6).max(y0 + 1).min(panel.h);
+    let min_run = (panel.h / 3).max(8);
+    for y in y0..y1 {
+        let mut run = 0u32;
+        for x in start..panel.w {
+            let px = frame.pixel((panel.x + x as i32) as u32, (panel.y + y as i32) as u32);
+            let max = px[0].max(px[1]).max(px[2]);
+            if max < 120 {
+                run += 1;
+                // A real control border is wider than a single anti-aliased
+                // glyph run (the long Guild Headquarters title has a six-
+                // pixel dark run before the actual buttons).
+                if run >= min_run { return Some(x + 1 - run); }
+            } else {
+                run = 0;
+            }
+        }
+    }
+
+    // Fallback for themes with antialiased button borders: use the coloured
+    // WORLD block, requiring a contiguous run of columns.
+    let threshold = (panel.h / 3).max(4);
+    let mut run = 0u32;
+    for x in start..panel.w {
+        let coloured = (0..panel.h).filter(|&y| {
+            let px = frame.pixel((panel.x + x as i32) as u32, (panel.y + y as i32) as u32);
+            let max = px[0].max(px[1]).max(px[2]);
+            let min = px[0].min(px[1]).min(px[2]);
+            max.saturating_sub(min) >= 30
+        }).count() as u32;
+        if coloured >= threshold {
+            run += 1;
+            if run >= 3 { return Some(x + 1 - run); }
+        } else {
+            run = 0;
+        }
+    }
+    None
+}
+
+`;
+const browserGeometry =
+  geometry.slice(0, browserControlStart) + browserControl + geometry.slice(browserControlEnd);
 mkdirSync(join(out, 'src'), { recursive: true });
-writeFileSync(join(out, 'src/native_geometry.rs'), geometry);
+writeFileSync(join(out, 'src/native_geometry.rs'), browserGeometry);
 copyFileSync(join(native, 'LICENSE'), join(out, 'NATIVE-LICENSE'));
 writeFileSync(join(out, 'provenance.json'), JSON.stringify(provenance, null, 2) + '\n');
 console.log('Prepared unchanged native algorithms plus isolated Worker portability adaptation.');

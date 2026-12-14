@@ -134,7 +134,11 @@ export const mapScopeSchema = z.object({
 export type MapVoiceScope = z.infer<typeof mapScopeSchema>;
 export function mapScopeKey(scope: MapVoiceScope) {
   const normalize = (value: string) => value.normalize('NFKC').replace(/\s+/g, ' ').trim().toLowerCase();
-  return `maple:${normalize(scope.world)}:${normalize(scope.region ?? '')}:${normalize(scope.mapName)}:${scope.channel}`;
+  // Region is useful display/diagnostic context, but it is OCR-derived and
+  // can contain small provider-specific prefixes or spelling noise. The map
+  // title is the stable Maple location identity; region must not split two
+  // players who are visibly in the same map/world/channel.
+  return `maple:${normalize(scope.world)}:${normalize(scope.mapName)}:${scope.channel}`;
 }
 export type MapleWorld = z.infer<typeof mapleWorldSchema>;
 export const characterNameSchema = z.string().trim().min(2).max(24).regex(/^[\p{L}\p{N}_-]+$/u, 'Rescan the character name.');

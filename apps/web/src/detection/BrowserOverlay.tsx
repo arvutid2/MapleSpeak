@@ -10,6 +10,20 @@ const api = () => (window as Window & { documentPictureInPicture?: PiP }).docume
 /** A second view of the same application state; never creates audio/capture. */
 export function useBrowserOverlay() {
   const [target, setTarget] = useState<Window | null>(null);
+  const copyStyles = (child: Window) => {
+    child.document.title = 'Maple Voice';
+    for (const sheet of document.styleSheets) {
+      try {
+        const style = child.document.createElement('style');
+        style.textContent = Array.from(sheet.cssRules, (r) => r.cssText).join('\n');
+        child.document.head.append(style);
+      } catch {
+        /* Optional inaccessible styles do not block controls. */
+      }
+    }
+    child.document.body.style.cssText =
+      'margin:0;padding:0;min-width:0;background:#d9eafa;overflow:auto;';
+  };
   useEffect(
     () => () => {
       target?.close();
@@ -18,28 +32,32 @@ export function useBrowserOverlay() {
   );
   return {
     supported: !!api(),
+    // LAN HTTP is not a secure context in Chrome/Edge, so Document PiP can be
+    // absent even though a normal popup is still a valid browser overlay.
+    popupSupported: true,
     open: async () => {
       if (target && !target.closed) {
         target.focus();
         return;
       }
       const pip = api();
-      if (!pip)
+      // Prefer Document PiP where available. On a LAN HTTP origin it is
+      // usually unavailable because the origin is not a secure context; open
+      // a regular same-origin popup instead. This call is made directly from
+      // the user's button click, so popup blockers can still distinguish it
+      // from an unsolicited window.
+      const child = pip
+        ? await pip.requestWindow({ width: 480, height: 330 })
+        : window.open(
+            '',
+            'maple-voice-browser-overlay',
+            'popup=yes,width=480,height=330,resizable=yes,scrollbars=yes',
+          );
+      if (!child)
         throw Error(
-          'Document Picture-in-Picture is unavailable in this browser. Detection and voice still work in the website.',
+          'The browser blocked the overlay window. Allow popups for this Maple Voice address and try again.',
         );
-      const child = await pip.requestWindow({ width: 480, height: 330 });
-      child.document.title = 'Maple Voice';
-      for (const sheet of document.styleSheets) {
-        try {
-          const style = child.document.createElement('style');
-          style.textContent = Array.from(sheet.cssRules, (r) => r.cssText).join('\n');
-          child.document.head.append(style);
-        } catch {
-          /* Optional inaccessible styles do not block controls. */
-        }
-      }
-      child.document.body.style.cssText = 'margin:0;padding:0;min-width:0;background:#d9eafa;overflow:auto;';
+      copyStyles(child);
       child.addEventListener('pagehide', () => setTarget(null), { once: true });
       setTarget(child);
     },

@@ -1651,6 +1651,15 @@ export function App() {
                     ? 'Opens the same native overlay when the Windows companion is running; otherwise uses the browser overlay when supported.'
                     : 'Open the native Maple Voice overlay.'}
                   onClick={() => void run(async () => {
+                    // A LAN browser cannot control the host computer's
+                    // loopback-only native overlay. Open the local Browser
+                    // Mode window directly so HTTP LAN testing still gets an
+                    // overlay instead of a misleading native error toast.
+                    const loopback = ['127.0.0.1', 'localhost', '::1'].includes(window.location.hostname);
+                    if (detectionMode === 'browser' && !loopback) {
+                      await browserOverlay.open();
+                      return;
+                    }
                     try {
                       await openOverlay();
                     } catch (error) {

@@ -47,8 +47,10 @@ export class WasmDetector {
   private constructor(private readonly wasm: Exports) {}
   static async create() {
     const [binary, assets] = await Promise.all([
-      fetch('/browser-detector/detector.wasm'),
-      fetch('/browser-detector/assets.json'),
+      // The detector is a generated binary. Do not let a long-lived browser
+      // tab keep an older geometry build after a Browser Mode update.
+      fetch('/browser-detector/detector.wasm', { cache: 'no-store' }),
+      fetch('/browser-detector/assets.json', { cache: 'no-store' }),
     ]);
     if (!binary.ok || !assets.ok)
       throw Error(

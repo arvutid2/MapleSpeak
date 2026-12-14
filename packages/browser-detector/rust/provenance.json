@@ -17,6 +17,7 @@
   },
   "adaptations": [
     "imgproc/search.rs: OS scoped threads execute serially inside the browser Worker; NCC arithmetic and thresholds unchanged",
-    "runtime.rs: only platform-independent minimap geometry functions extracted, byte-for-byte"
+    "runtime.rs: only platform-independent minimap geometry functions extracted, byte-for-byte",
+    "runtime.rs text_only_control_left: browser-only control-edge detection avoids clipping long text-only titles; native runtime is unchanged"
   ]
 }

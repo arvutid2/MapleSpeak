@@ -142,16 +142,48 @@ fn detect_text_only_header(frame: BgraView<'_>) -> Option<Rect> {
 
 fn text_only_control_left(panel: Rect, frame: BgraView<'_>) -> Option<u32> {
     let start = panel.w.saturating_sub((panel.w as f32 * 0.35) as u32);
-    let threshold = (panel.h / 2).max(5);
-    (start..panel.w).filter(|&x| {
-        let signal = (0..panel.h).filter(|&y| {
+    // The minimize/expand controls have horizontal dark borders. A title
+    // glyph never forms a long run on one row, so this detects gray themes as
+    // well as the coloured WORLD button without using title text as geometry.
+    let y0 = (panel.h / 3).max(1);
+    let y1 = (panel.h * 5 / 6).max(y0 + 1).min(panel.h);
+    let min_run = (panel.h / 3).max(8);
+    for y in y0..y1 {
+        let mut run = 0u32;
+        for x in start..panel.w {
+            let px = frame.pixel((panel.x + x as i32) as u32, (panel.y + y as i32) as u32);
+            let max = px[0].max(px[1]).max(px[2]);
+            if max < 120 {
+                run += 1;
+                // A real control border is wider than a single anti-aliased
+                // glyph run (the long Guild Headquarters title has a six-
+                // pixel dark run before the actual buttons).
+                if run >= min_run { return Some(x + 1 - run); }
+            } else {
+                run = 0;
+            }
+        }
+    }
+
+    // Fallback for themes with antialiased button borders: use the coloured
+    // WORLD block, requiring a contiguous run of columns.
+    let threshold = (panel.h / 3).max(4);
+    let mut run = 0u32;
+    for x in start..panel.w {
+        let coloured = (0..panel.h).filter(|&y| {
             let px = frame.pixel((panel.x + x as i32) as u32, (panel.y + y as i32) as u32);
             let max = px[0].max(px[1]).max(px[2]);
             let min = px[0].min(px[1]).min(px[2]);
-            max < 110 || max - min >= 30
+            max.saturating_sub(min) >= 30
         }).count() as u32;
-        signal >= threshold
-    }).min()
+        if coloured >= threshold {
+            run += 1;
+            if run >= 3 { return Some(x + 1 - run); }
+        } else {
+            run = 0;
+        }
+    }
+    None
 }
 
 fn text_only_roi(panel: Rect, frame: BgraView<'_>) -> Option<Rect> {
