@@ -21,6 +21,28 @@ const redirectAllowed = (origin, redirects) => redirects.some((entry) =>
   entry === origin || entry === `${origin}/` || entry === `${origin}/**`,
 );
 
+async function probeOAuthRedirect(origin) {
+  const authorizeUrl = `${url}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(`${origin}/`)}`;
+  const authorize = await fetch(authorizeUrl, {
+    headers: { apikey: key, Authorization: `Bearer ${key}` },
+    redirect: 'manual',
+  });
+  const providerLocation = authorize.headers.get('location');
+  if (!providerLocation) throw new Error(`authorize returned HTTP ${authorize.status} without a Location header`);
+  const state = new URL(providerLocation).searchParams.get('state');
+  if (!state) throw new Error('authorize response did not contain OAuth state');
+  const cookies = typeof authorize.headers.getSetCookie === 'function'
+    ? authorize.headers.getSetCookie()
+    : (authorize.headers.get('set-cookie') ? [authorize.headers.get('set-cookie')] : []);
+  const cookie = cookies.map((value) => value.split(';', 1)[0]).join('; ');
+  const callback = await fetch(`${url}/auth/v1/callback?code=maple-voice-diagnostic-invalid&state=${encodeURIComponent(state)}`, {
+    headers: cookie ? { cookie } : {},
+    redirect: 'manual',
+  });
+  const finalLocation = callback.headers.get('location');
+  return { finalLocation, requestedOrigin: new URL(origin).origin };
+}
+
 if (!url || !key) {
   console.error('Supabase is not configured: set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in .env.');
   process.exitCode = 1;
@@ -50,6 +72,18 @@ if (!url || !key) {
       console.log(
         `LAN redirect: ${redirects ? (redirectAllowed(lanOrigin, redirects) ? 'allowed' : 'NOT ALLOWED') : 'not reported by public Auth settings'} (${lanOrigin})`,
       );
+    if (lanOrigin) {
+      try {
+        const probe = await probeOAuthRedirect(lanOrigin);
+        const finalOrigin = probe.finalLocation ? new URL(probe.finalLocation).origin : null;
+        if (finalOrigin === probe.requestedOrigin)
+          console.log(`LAN OAuth callback probe: final redirect stays on ${finalOrigin}`);
+        else
+          console.error(`LAN OAuth callback probe: FALLBACK to ${finalOrigin ?? 'no Location'} (requested ${probe.requestedOrigin})`);
+      } catch (error) {
+        console.error(`LAN OAuth callback probe: FAILED (${error instanceof Error ? error.message : String(error)})`);
+      }
+    }
     console.log(`Server database: ${values.DATABASE_URL ? 'configured' : 'MISSING (profiles/Friends/Party/Guild unavailable)'}`);
     if (!googleEnabled) {
       console.error('Action required: enable Google under Supabase Auth → Providers and add the Google client ID/secret.');
