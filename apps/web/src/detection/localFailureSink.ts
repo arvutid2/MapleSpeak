@@ -8,11 +8,14 @@ export interface LocalFailureSinkStatus {
 let pending: Promise<LocalFailureSinkStatus | null> | null = null;
 let current: LocalFailureSinkStatus | null = null;
 function localDevelopment() {
+  const lanHost = import.meta.env.VITE_MAPLE_LAN_IP;
+  const lanDiagnostics = import.meta.env.VITE_MAPLE_LAN_DIAGNOSTICS === '1';
   return (
     import.meta.env.DEV &&
     typeof window !== 'undefined' &&
-    window.location.hostname === '127.0.0.1' &&
-    window.location.protocol === 'http:'
+    window.location.protocol === 'http:' &&
+    (window.location.hostname === '127.0.0.1' ||
+      (lanDiagnostics && !!lanHost && window.location.hostname === lanHost))
   );
 }
 export function projectSampleMirroring() {

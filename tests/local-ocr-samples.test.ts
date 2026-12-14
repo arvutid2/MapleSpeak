@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { mkdtemp, readFile, readdir, unlink, rmdir, writeFile, mkdir } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { createServer, type Server } from 'node:http';
+import { createServer, request, type Server } from 'node:http';
 import { LocalOcrSamples, localOcrHandler } from '../apps/web/dev/localOcrSamples';
 
 const dirs: string[] = [];
@@ -107,6 +107,34 @@ describe('loopback development diagnostic store', () => {
     ).toBe(200);
     expect((await s.status()).count).toBe(1);
     expect((await fetch(url, { method: 'DELETE', headers: { Origin: url } })).status).toBe(200);
+    expect((await s.status()).count).toBe(0);
+  });
+
+  it('allows an explicitly configured LAN origin without opening the default sink', async () => {
+    const s = await store();
+    let port = 0;
+    const server = createServer((req, res) =>
+      void localOcrHandler(s, () => port, () => `http://192.168.1.242:${port}`)(req, res),
+    );
+    servers.push(server);
+    await new Promise<void>((ok) => server.listen(0, '127.0.0.1', () => ok()));
+    const address = server.address();
+    if (!address || typeof address === 'string') throw Error('Missing local server address.');
+    port = address.port;
+    const lanOrigin = `http://192.168.1.242:${port}`;
+    const status = await new Promise<number>((resolve, reject) => {
+      const req = request(
+        `http://127.0.0.1:${port}/`,
+        { headers: { host: `192.168.1.242:${port}`, origin: lanOrigin } },
+        (res) => {
+          res.resume();
+          res.once('end', () => resolve(res.statusCode ?? 0));
+        },
+      );
+      req.once('error', reject);
+      req.end();
+    });
+    expect(status).toBe(200);
     expect((await s.status()).count).toBe(0);
   });
 });

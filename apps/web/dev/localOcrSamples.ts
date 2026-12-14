@@ -170,24 +170,34 @@ export class LocalOcrSamples {
     });
   }
 }
-export function localOcrHandler(store: LocalOcrSamples, port: () => number) {
+export function localOcrHandler(
+  store: LocalOcrSamples,
+  port: () => number,
+  lanOrigin: () => string | null = () => null,
+) {
   return async (req: IncomingMessage, res: ServerResponse) => {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Content-Type', 'application/json');
     res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
     try {
       const host = `127.0.0.1:${port()}`,
-        origin = `http://${host}`;
+        origin = `http://${host}`,
+        configuredLanOrigin = lanOrigin(),
+        lanHost = configuredLanOrigin ? new URL(configuredLanOrigin).host : null;
       const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(
         req.socket.remoteAddress ?? '',
       );
-      if (
-        !local ||
-        req.headers.host !== host ||
-        (req.headers.origin !== origin &&
-          !(req.method === 'GET' && req.headers['sec-fetch-site'] === 'same-origin'))
-      )
-        throw new RequestError(403, 'Local diagnostics require this loopback development website.');
+      const lan =
+        !!configuredLanOrigin &&
+        req.headers.host === lanHost &&
+        req.headers.origin === configuredLanOrigin;
+      const localOriginAllowed =
+        local &&
+        req.headers.host === host &&
+        (req.headers.origin === origin ||
+          (req.method === 'GET' && req.headers['sec-fetch-site'] === 'same-origin'));
+      if (!localOriginAllowed && !lan)
+        throw new RequestError(403, 'Diagnostics require the configured local development website.');
       if (req.method === 'GET') {
         res.end(JSON.stringify(await store.status()));
         return;
@@ -236,6 +246,11 @@ export function localOcrSamplePlugin(root: string, test = false): Plugin {
       const handler = localOcrHandler(store, () => {
         const address = server.httpServer?.address();
         return address && typeof address !== 'string' ? address.port : 0;
+      }, () => {
+        if (process.env.MAPLE_LAN_DIAGNOSTICS !== '1' || !process.env.MAPLE_LAN_IP) return null;
+        const address = server.httpServer?.address();
+        const port = address && typeof address !== 'string' ? address.port : 5173;
+        return `http://${process.env.MAPLE_LAN_IP}:${port}`;
       });
       server.middlewares.use('/__dev/ocr-samples', (req, res, next) => {
         if (req.url !== '/' && req.url !== '') {

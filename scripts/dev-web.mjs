@@ -9,6 +9,10 @@ const lanAddress = lanMode ? preferredLanIPv4() : null;
 if (lanMode) {
   process.env.MAPLE_LAN = '1';
   if (lanAddress) process.env.MAPLE_LAN_IP = lanAddress;
+  if (process.env.MAPLE_LAN_DIAGNOSTICS === '1') {
+    process.env.VITE_MAPLE_LAN_DIAGNOSTICS = '1';
+    if (lanAddress) process.env.VITE_MAPLE_LAN_IP = lanAddress;
+  }
 }
 const localUrl = 'http://127.0.0.1:5173/';
 const lanUrl = lanAddress ? `http://${lanAddress}:5173/` : null;

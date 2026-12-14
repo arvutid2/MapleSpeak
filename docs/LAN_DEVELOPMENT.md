@@ -77,3 +77,26 @@ flag. Do not use that flag for normal browsing.
 `localhost`/`127.0.0.1` are treated as secure-context exceptions by browsers;
 the LAN address is not. This is a browser security limitation, not an OCR or
 LiveKit failure.
+
+## Opt-in LAN OCR diagnostics
+
+Normal LAN mode does not save screen frames. To mirror a small, bounded set of
+Browser Detection failure samples from the second computer into the host
+checkout, start the host with:
+
+```powershell
+npm run dev:lan:diagnostics
+```
+
+Then enable Browser Detection and **Keep failed detection samples on this
+device** (or use **Save diagnostic now**) on the second computer. The files are
+written by the host Vite process to:
+
+```text
+E:\Maplespeak\.local\ocr-failures
+```
+
+The mirror is development-only, opt-in, limited to five samples / 20 MB with a
+one-minute failure cooldown, and is not sent to Supabase or any cloud service.
+Stop and restart with ordinary `npm run dev:lan` to disable LAN frame
+mirroring.
